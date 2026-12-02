@@ -13,4 +13,8 @@
     "admin_login" => "admin",
     "admin_mail" => "info@webycloudy.com",
     "admin_password" => "a-changer-des-la-premiere-connexion",
+    //paiement en ligne (Stripe, tableau de bord -> Developpeurs -> Cles API et Webhooks)
+    //cle secrete (sk_test_... pour les essais, sk_live_... en production) et secret de signature du webhook (whsec_...)
+    "stripe_secret_key" => "",
+    "stripe_webhook_secret" => "",
   ];

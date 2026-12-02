@@ -4,7 +4,7 @@
 À lire en premier, avant toute tâche ou tout conseil. Doit rester **court** (une page) : l'ancien part dans
 [`HISTORIQUE.md`](HISTORIQUE.md), les choix durables dans [`DECISIONS.md`](DECISIONS.md).
 
-Dernière mise à jour : 2026-10-30 — par Claude Code (filtre anti-spam du contact, suppression des demandes de spam)
+Dernière mise à jour : 2026-12-02 — par Claude Code (accord, validation et paiement des projets par Stripe, en PR)
 
 > Ce dépôt est **public** : ne rien écrire ici de confidentiel (mots de passe, données clients, chiffres privés).
 
@@ -14,7 +14,8 @@ Dernière mise à jour : 2026-10-30 — par Claude Code (filtre anti-spam du con
   branche `V2` déployée automatiquement). Détails : [`DEPLOIEMENT.md`](DEPLOIEMENT.md).
 - **Contenu du site** : vitrine de l'agence, prestations (lancement & financement, gestion, site internet,
   marketing & croissance), une page par métier accompagné (12 métiers, `secteurs/…`, en PR), espace client, administration, et supervision du super admin (audience, journal
-  d'activité, tableau de bord personnalisable) — en PR, pas encore en ligne.
+  d'activité, tableau de bord personnalisable, en ligne). Accord du devis, validation et paiement des projets (Stripe,
+  acompte, livrables verrouillés jusqu'au règlement) : en PR ; le compte Stripe reste à ouvrir.
 - **Phase** : validation de la V2 après mise en ligne (sécurité des accès, mails, tarifs, contenus).
 - **Charte graphique** : [`CHARTE_GRAPHIQUE.md`](CHARTE_GRAPHIQUE.md) — à suivre pour tout visuel (site, Instagram,
   Leboncoin, documents).

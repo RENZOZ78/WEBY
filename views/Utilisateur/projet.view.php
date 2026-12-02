@@ -26,6 +26,7 @@
         </div>
       </div>
       <div class="col-lg-5">
+        <?php include "inc/partials/reglement_client.php"; ?>
         <div class="dash-card">
           <h2><span><i class="fas fa-comments"></i>Une question sur ce projet ?</span></h2>
           <p class="text-muted-wc">Envoyez-nous une demande : nous vous répondons sous 48h, directement dans votre espace.</p>

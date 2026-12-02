@@ -3,15 +3,19 @@
   require_once("./models/Supervision/Journal.class.php");
   require_once("models/Administrateur/Administrateur.model.php");
   require_once("models/Espace/Espace.model.php");
+  require_once("models/Paiement/Paiement.model.php");
+  require_once("models/Paiement/Stripe.class.php");
 
   class AdministrateurController extends MainController{
 
     private $administrateurManager;
     private $espaceManager;
+    private $paiementManager;
 
     public function __construct(){
       $this->administrateurManager = new AdministrateurManager();
       $this->espaceManager = new EspaceManager();
+      $this->paiementManager = new PaiementManager();
     }
 
     private function pageAdmin($view, $h1, $uvp, $titre, $donnees = [], $js = []){
@@ -63,7 +67,18 @@
         "projet" => $projet,
         "clients" => $this->espaceManager->getClients(),
         "documents" => $this->espaceManager->getDocumentsProjet($projet['id']),
+        "reglement" => $this->paiementManager->getEtat($projet),
+        "paiement_en_ligne" => Stripe::estConfigure(),
       ]);
+    }
+
+    //montant TTC en euros et part d'acompte en % ; renvoie [centimes, pourcentage] ou un message d'erreur
+    private function lireTarif($montant, $acomptePct){
+      $centimes = PaiementManager::lireMontant($montant);
+      if($centimes === null) return "Le montant n'est pas lisible (exemple : 1200 ou 1200,50).";
+      $pct = trim((string)$acomptePct) === "" ? 0 : (int)$acomptePct;
+      if($pct < 0 || $pct > 100) return "L'acompte doit être compris entre 0 et 100 %.";
+      return [$centimes, $pct];
     }
 
     //validation commune a la creation et a la modification
@@ -75,27 +90,35 @@
       return null;
     }
 
-    public function validation_nouveauProjet($login, $titre, $type, $etape, $note){
+    public function validation_nouveauProjet($login, $titre, $type, $etape, $note, $montant = "", $acomptePct = ""){
       $erreur = $this->verifierProjet($login, $titre, $type, $etape);
+      $tarif = $this->lireTarif($montant, $acomptePct);
+      if(!$erreur && is_string($tarif)) $erreur = $tarif;
       if($erreur){
         Toolbox::ajouterMessageAlerte($erreur, Toolbox::COULEUR_ROUGE);
         Toolbox::redirection("administration/nouveauProjet");
       }
       $id = $this->espaceManager->bdCreerProjet($login, mb_substr($titre, 0, 150), $type, $etape, $note);
+      $this->paiementManager->bdModifierTarif($id, $tarif[0], $tarif[1]);
       Journal::ajouter("projet_cree", "n°".$id." · ".mb_substr($titre, 0, 120)." · client ".$login);
       Toolbox::ajouterMessageAlerte("Le projet a été créé.", Toolbox::COULEUR_VERTE);
       Toolbox::redirection("administration/projet/".$id);
     }
 
-    public function validation_projet($id, $login, $titre, $type, $etape, $note){
+    public function validation_projet($id, $login, $titre, $type, $etape, $note, $montant = "", $acomptePct = ""){
       $projet = $this->espaceManager->getProjet($id);
       if(!$projet) throw new Exception("Ce projet n'existe pas");
       $erreur = $this->verifierProjet($projet['login'], $titre, $type, $etape);
+      $tarif = $this->lireTarif($montant, $acomptePct);
+      if(!$erreur && is_string($tarif)) $erreur = $tarif;
       if($erreur){
         Toolbox::ajouterMessageAlerte($erreur, Toolbox::COULEUR_ROUGE);
       }else{
-        if($this->espaceManager->bdModifierProjet($projet['id'], mb_substr($titre, 0, 150), $type, $etape, $note)){
-          Journal::ajouter("projet_modifie", "n°".$projet['id']." · ".mb_substr($titre, 0, 120)." · ".(EspaceManager::ETAPES[(int)$etape] ?? ""));
+        $tarifChange = $tarif[0] !== (int)$projet['montant'] || $tarif[1] !== (int)$projet['acompte_pct'];
+        if($tarifChange) $this->paiementManager->bdModifierTarif($projet['id'], $tarif[0], $tarif[1]);
+        if($this->espaceManager->bdModifierProjet($projet['id'], mb_substr($titre, 0, 150), $type, $etape, $note) || $tarifChange){
+          Journal::ajouter("projet_modifie", "n°".$projet['id']." · ".mb_substr($titre, 0, 120)." · ".(EspaceManager::ETAPES[(int)$etape] ?? "")
+            .($tarifChange ? " · ".PaiementManager::euros($tarif[0])." (acompte ".$tarif[1]." %)" : ""));
         }
         Toolbox::ajouterMessageAlerte("Le projet a été mis à jour.", Toolbox::COULEUR_VERTE);
       }
@@ -117,16 +140,18 @@
 
     /* ---------- Documents ---------- */
 
-    public function validation_document($projetId, $file, $nom, $categorie){
+    public function validation_document($projetId, $file, $nom, $categorie, $acces = "libre"){
       $projet = $this->espaceManager->getProjet($projetId);
       if(!$projet) throw new Exception("Ce projet n'existe pas");
       try {
         if(!isset(EspaceManager::CATEGORIES_DOCUMENT[$categorie])) $categorie = "autre";
+        if(!isset(PaiementManager::ACCES_DOCUMENT[$acces])) $acces = "libre";
         $fichier = Toolbox::ajoutDocument($file, "storage/documents/");
         $nom = $nom !== "" ? mb_substr($nom, 0, 150) : basename($file['name']);
-        $this->espaceManager->bdAjouterDocument($projet['id'], $projet['login'], $nom, $fichier, $categorie, $file['size']);
-        Journal::ajouter("document_ajoute", $nom." · projet n°".$projet['id']." · client ".$projet['login']);
-        Toolbox::ajouterMessageAlerte("Le document a été ajouté, le client peut le télécharger.", Toolbox::COULEUR_VERTE);
+        $this->espaceManager->bdAjouterDocument($projet['id'], $projet['login'], $nom, $fichier, $categorie, $file['size'], $acces);
+        Journal::ajouter("document_ajoute", $nom." · ".PaiementManager::ACCES_DOCUMENT[$acces]." · projet n°".$projet['id']." · client ".$projet['login']);
+        $verrouille = $acces === "final" && !$this->paiementManager->livrablesDebloques($projet);
+        Toolbox::ajouterMessageAlerte($verrouille ? "Le livrable a été ajouté : le client le voit, et pourra le télécharger après le règlement." : "Le document a été ajouté, le client peut le télécharger.", Toolbox::COULEUR_VERTE);
       } catch (\Exception $e) {
         Toolbox::ajouterMessageAlerte($e->getMessage(), Toolbox::COULEUR_ROUGE);
       }
@@ -142,6 +167,25 @@
       Journal::ajouter("document_supprime", $document['nom']." · client ".$document['login']);
       Toolbox::ajouterMessageAlerte("Le document a été supprimé.", Toolbox::COULEUR_ORANGE);
       Toolbox::redirection("administration/projet/".$document['projet_id']);
+    }
+
+    /* ---------- Reglements ---------- */
+
+    //virement (ou autre moyen) recu, enregistre par l'agence : debloque les livrables si le projet est regle
+    public function validation_reglement($projetId, $type, $montant, $moyen, $reference){
+      $projet = $this->espaceManager->getProjet($projetId);
+      if(!$projet) throw new Exception("Ce projet n'existe pas");
+      $centimes = PaiementManager::lireMontant($montant);
+      if(!isset(PaiementManager::TYPES[$type]) || !in_array($moyen, ["virement", "autre"], true) || !$centimes){
+        Toolbox::ajouterMessageAlerte("Indiquez le type de règlement, le moyen et un montant valide.", Toolbox::COULEUR_ROUGE);
+        Toolbox::redirection("administration/projet/".$projet['id']);
+      }
+      $this->paiementManager->bdEnregistrerReglement($projet, $type, $centimes, $moyen, $reference);
+      Journal::ajouter("paiement_virement", PaiementManager::TYPES[$type]." · ".PaiementManager::euros($centimes)." · ".PaiementManager::MOYENS[$moyen]." · projet n°".$projet['id']." · client ".$projet['login']);
+      $etat = $this->paiementManager->getEtat($projet);
+      if($etat['regle'] && $projet['valide_at']) $this->paiementManager->bdLivrer($projet['id']);
+      Toolbox::ajouterMessageAlerte("Règlement de ".PaiementManager::euros($centimes)." enregistré.".($etat['regle'] ? " Le projet est entièrement réglé : les livrables sont débloqués." : " Reste à régler : ".PaiementManager::euros($etat['reste'])."."), Toolbox::COULEUR_VERTE);
+      Toolbox::redirection("administration/projet/".$projet['id']);
     }
 
     public function document($id){

@@ -39,6 +39,9 @@ En ligne sur https://webycloudy.com (branche `V2`, déployée automatiquement).
 - `models/Supervision/` : mesure d'audience (`Audience` : la page contient un jeton signé, `main.js` le renvoie
   à l'adresse `mesure` une fois la page affichée, puis à chaque clic sur le téléphone, le mail ou WhatsApp), journal d'activité (`Journal::ajouter()` à appeler
   pour chaque action notable), statistiques de la supervision ; vues dans `views/SuperAdministrateur/supervision/`
+- `models/Paiement/` : règlement des projets (`PaiementManager` : montants en centimes, état du règlement,
+  livrables débloqués) et appels à l'API Stripe sans bibliothèque (`Stripe`) ;
+  `controllers/Utilisateur/Paiement.controller.php` : accord, validation, paiement, retour de Stripe, webhook
 - `controllers/antiSpam.class.php` : filtre anti-spam du formulaire de contact (délai minimum depuis l'affichage,
   liens, formules de démarchage), en plus du champ piège invisible
 - `storage/documents/` : fichiers des clients (hors dépôt git)
@@ -47,13 +50,19 @@ En ligne sur https://webycloudy.com (branche `V2`, déployée automatiquement).
 
 - **Client** (`compte/...`) : tableau de bord, suivi de l'avancement de ses projets (devis → en cours → validation → livré),
   téléchargement de ses documents, demandes avec fil de messages, profil.
+- **Accord et règlement** d'un projet chiffré (montant TTC et acompte saisis par l'agence) : le client accepte le devis
+  et règle l'acompte, voit les **aperçus** (extraits qui prouvent l'avancement), **valide le travail** à l'étape
+  « Validation » puis règle le solde ; les **livrables finaux** ne sont téléchargeables qu'une fois le projet réglé.
+  Paiement par carte sur la page Stripe (voir `docs/DEPLOIEMENT.md`), ou virement enregistré par l'agence. Accords,
+  validations et paiements sont horodatés dans le journal de la supervision.
 - **Supervision** (`supervision/...`, super administrateur uniquement) : tableau de bord personnalisable (blocs,
   ordre, largeur, période, page d'arrivée après connexion), audience des pages publiques (mesure interne sans cookie
   ni IP, comptée par le navigateur pour écarter les robots : visiteurs, pages, provenance, appareils, heures, clics
   sur le téléphone, le mail et WhatsApp, robots et spams écartés comptés à part), journal d'activité (connexions et échecs, comptes,
   demandes, projets, documents, droits), activité de chaque compte, état technique du site.
 - **Administration** (`administration/...`) : tableau de bord, demandes (formulaire de contact + demandes des clients,
-  réponse par mail et dans l'espace, statut), projets (création pour un client, étape, message visible, dépôt de documents),
+  réponse par mail et dans l'espace, statut), projets (création pour un client, étape, message visible, montant et
+  acompte, dépôt de documents libres, d'aperçus ou de livrables finaux, virements reçus),
   clients et droits.
 - Le formulaire de contact public crée une demande : rien ne se perd si le mail ne part pas.
 

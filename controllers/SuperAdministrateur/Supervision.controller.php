@@ -2,6 +2,7 @@
   require_once("./controllers/MainController.controller.php");
   require_once("./models/Supervision/Supervision.model.php");
   require_once("./models/Espace/Espace.model.php");
+  require_once("./models/Paiement/Paiement.model.php");
 
   /**
    * Supervision : espace reserve au super administrateur (supervision/...).
@@ -21,7 +22,11 @@
       "projets" => ["Projets", "fa-diagram-project", "demi"],
       "comptes" => ["Comptes", "fa-users", "demi"],
       "systeme" => ["État du site", "fa-server", "demi"],
+      "paiements" => ["Paiements", "fa-credit-card", "demi"],
     ];
+
+    //blocs qui existaient avant l'enregistrement des blocs connus : un bloc ajoute depuis apparait sans etre demande
+    private const WIDGETS_INITIAUX = ["chiffres", "alertes", "activite", "audience", "pages", "sources", "demandes", "projets", "comptes", "systeme"];
 
     public const PERIODES = [7 => "7 jours", 30 => "30 jours", 90 => "90 jours", 365 => "12 mois"];
 
@@ -76,6 +81,11 @@
         if(isset(self::WIDGETS[$id]) && !isset($widgets[$id])){
           $widgets[$id] = ["id" => $id, "largeur" => ($widget['largeur'] ?? "") === "pleine" ? "pleine" : "demi"];
         }
+      }
+      //nouveaux blocs, inconnus au moment de la personnalisation : ajoutes a la fin
+      $connus = (array)($prefs['connus'] ?? self::WIDGETS_INITIAUX);
+      foreach(self::WIDGETS as $id => $widget){
+        if(!in_array($id, $connus, true) && !isset($widgets[$id])) $widgets[$id] = ["id" => $id, "largeur" => $widget[2]];
       }
       return [
         "widgets" => array_values($widgets),
@@ -146,6 +156,11 @@
       if($besoin("pages")) $donnees['pages'] = $m->getRepartitionVisites("page", $periode, 7);
       if($besoin("sources")) $donnees['sources'] = $m->getRepartitionVisites("source", $periode, 7);
       if($besoin("systeme")) $donnees['systeme'] = $this->etatSysteme(false);
+      if($besoin(["paiements", "alertes"])){
+        $paiements = new PaiementManager();
+        $donnees['paiements'] = $paiements->getStats(SupervisionManager::debutPeriode($periode));
+        $donnees['derniers_paiements'] = $paiements->getDerniersPaiements(4);
+      }
 
       $this->pageSupervision("./views/SuperAdministrateur/supervision/tableau.view.php", "Supervision",
         "Bonjour ".$this->login()." : tout ce qui se passe sur le site, d'un coup d'œil.", "Supervision", $donnees);
@@ -282,6 +297,7 @@
         "widgets" => array_map(function($w){ return ["id" => $w['id'], "largeur" => $w['largeur']]; }, $widgets),
         "periode" => isset(self::PERIODES[(int)post("periode")]) ? (int)post("periode") : 30,
         "accueil" => isset(self::ACCUEILS[post("accueil")]) ? post("accueil") : "supervision",
+        "connus" => array_keys(self::WIDGETS),
       ];
       $this->supervisionManager->setPreference($this->login(), self::PREFERENCE, json_encode($prefs));
       Toolbox::ajouterMessageAlerte("Votre tableau de bord est enregistré.", Toolbox::COULEUR_VERTE);

@@ -41,10 +41,13 @@ Ne jamais écrire de mot de passe ni de clé dans ce fichier.
       administrateur), cliquer sur le numéro du pied de page, puis voir la visite et le clic dans *Supervision →
       Audience*. Les chiffres repartent de zéro : attendre deux à trois semaines avant de juger le taux de contact.
       Plus tard, si l'historique ne sert pas : supprimer la table `visites` (phpMyAdmin, `DROP TABLE visites`).
-- [ ] **Supervision** (PR de l'entrée du 2026-10-03) : après fusion, vérifier que le serveur a reçu la version, que
-      `storage/.schema` contient `2` et que les tables `visites`, `journal`, `preferences` existent ; se connecter avec le
-      compte super-admin et parcourir *Supervision*. Ajouter `?utm_source=instagram` / `?utm_source=leboncoin` aux liens
-      publiés pour suivre ces sources. Décider si des administrateurs doivent avoir un accès partiel à la supervision.
+- [ ] **Paiement des projets** (entrée du 2026-12-02) : après fusion, vérifier le déploiement et que `storage/.schema`
+      contient `4` ; ouvrir le compte Stripe de l'entreprise, créer la clé secrète et le webhook, les placer dans
+      `config/config.local.php` (marche à suivre : `docs/DEPLOIEMENT.md`, section *Paiement en ligne*) ; faire un essai
+      complet en mode test (projet fictif à 1 €) avant de passer aux clés `live` ; ajouter aux CGV le paiement en
+      ligne, l'acompte et le moment de remise des livrables. Sans clés, le site propose le virement.
+- [ ] **Supervision** (en ligne depuis le 2026-10-03, PR #13) : ajouter `?utm_source=instagram` / `?utm_source=leboncoin`
+      aux liens publiés pour suivre ces sources ; décider si des administrateurs doivent avoir un accès partiel.
 - [ ] **Réalisations** : après fusion, cliquer sur « Voir le site » de Fiteos (doit ouvrir `fiteos.click`) et de
       Sweet Home BTP (doit ouvrir `sweet-home-btp.webycloudy.com`) sur webycloudy.com ; donner, s'ils existent, les noms de domaine de Delta-Immo et Magic Food Panam (encore sur Netlify).
 - [ ] **Métiers** (entrée du 2026-10-06) : relire les problématiques et solutions des 12 métiers (`inc/secteurs.php`),
@@ -55,9 +58,9 @@ Ne jamais écrire de mot de passe ni de clé dans ce fichier.
       *Sitemaps* → envoyer `sitemap.xml`, puis *Indexation des pages* → *Introuvable (404)* → « Valider la correction ».
       Si d'autres adresses restent en 404, les lister (bouton de la ligne) pour ajouter leur redirection.
 - [ ] **Compléter le tableau « Hors site »** de `docs/CONTEXTE_ACTIF.md` (SEO, Instagram, Leboncoin, acquisition).
-- [ ] **Changer les mots de passe** communiqués pendant la mise en ligne du 2026-10-02 : compte super-admin du site
-      (`admin`, depuis *Mon profil*) et utilisateur MySQL `u181593296_weby` (hPanel, puis reporter le nouveau mot de
-      passe dans `config/config.local.php` sur le serveur).
+- [ ] **Changer le mot de passe MySQL** communiqué pendant la mise en ligne du 2026-10-02 : utilisateur
+      `u181593296_weby` (hPanel, puis reporter le nouveau mot de passe dans `config/config.local.php` sur le serveur).
+      Le mot de passe du compte super-admin `admin` a été changé par le propriétaire le 2026-10-03.
 - [ ] **Tester l'envoi des mails** en production : formulaire de contact, création de compte (mail de validation),
       réponse de l'agence à une demande. Expéditeur : `info@webycloudy.com`.
 - [ ] **Valider les tarifs indicatifs** ajoutés faute d'information dans le brief : forfait mensuel de gestion,
@@ -81,6 +84,63 @@ Ne jamais écrire de mot de passe ni de clé dans ce fichier.
 - [ ] **Charte graphique** (`docs/CHARTE_GRAPHIQUE.md`) : créer un fichier de l'aigle seul (le logo actuel
       contient le nom), trancher l'écriture du nom dans le logo (« weby cloudy » ou « WebyCloudy »), définir le logo
       sur fond clair et en monochrome, exporter le logo en PNG, valider la version claire pour les documents imprimés.
+
+---
+
+## 2026-12-02 — Accord, validation et paiement des projets (Stripe), livrables verrouillés jusqu'au règlement
+
+**Demande** : un processus clair pour les dossiers clients : présenter le travail par un extrait qui prouve qu'il est
+commencé et avancé, faire valider, encaisser (acompte puis solde) et ne remettre la fin qu'après paiement.
+Stripe retenu par le propriétaire, avec acompte.
+
+**Réalisé** :
+- **Projet chiffré** : l'agence saisit le montant TTC du devis et la part d'acompte (30 % par défaut, réglable :
+  aucun, 20, 30, 40, 50 ou 100 %). Sans montant, rien ne change (anciens projets intacts).
+- **Documents** : au dépôt, l'agence choisit *Document* (devis, facture… toujours téléchargeable), *Aperçu* (extrait
+  qui prouve l'avancement, toujours téléchargeable) ou *Livrable final* (visible avec un cadenas, téléchargeable
+  seulement une fois le projet réglé ; le lien direct est aussi refusé).
+- **Côté client**, bloc *Accord et règlement* de la page projet :
+  1. « J'accepte le devis et je règle l'acompte » : accord horodaté, puis page de paiement Stripe ;
+  2. à l'étape *Validation* : case à cocher + « Valider le travail et régler le solde » : validation horodatée, puis
+     paiement du solde ; une fois réglé, le projet passe à *Livré* et les livrables se débloquent ;
+  3. paiement abandonné : il peut être repris depuis la page ; montants, acompte, déjà réglé et reste affichés.
+- **Paiement** par Stripe Checkout (page sécurisée de Stripe, aucune donnée bancaire sur le site), appelé sans
+  bibliothèque. Confirmé au retour du client (session relue chez Stripe) et par un webhook signé (si le client ferme
+  la page), sans double comptage ; montant et devise contrôlés ; mails à l'agence et au client.
+- **Sans clés Stripe** (situation actuelle), le client voit « règlement par virement » ; l'agence enregistre le
+  virement reçu dans la page du projet (*Enregistrer un virement reçu*), ce qui débloque les livrables si tout est réglé.
+- **Supervision** : bloc *Paiements* (encaissé sur la période, reste à encaisser, projets validés non réglés,
+  derniers règlements), point d'attention « projet validé non réglé », catégorie *Accords et paiements* du journal.
+  Un bloc ajouté depuis une personnalisation apparaît désormais tout seul à la fin du tableau de bord.
+- **Base** : schéma version 4, appliqué automatiquement au premier chargement : table `paiements`, colonnes de
+  `projets` et `documents` ajoutées si elles manquent (nouveau mécanisme `Installation::COLONNES`).
+- **Correctifs** :
+  - affichage : sur les pages projet (client et administration), les blocs empilés dans une même colonne prenaient
+    chacun toute la hauteur de la colonne et débordaient sur le pied de page (défaut déjà présent dans `V2`) ;
+  - installation : le mot de passe du super-admin créé à l'installation était enregistré sans la conversion appliquée
+    à la connexion ; un mot de passe contenant `&`, `<`, `>`, `"` ou `'` était donc toujours refusé.
+- Repris de la PR #14 (documentation, fermée sans fusion) : la supervision (PR #13) a été mise en ligne le 2026-10-03
+  après une relance manuelle du déploiement Hostinger, qui n'était pas parti seul ; le mot de passe du compte `admin`,
+  perdu, a été redéfini le 2026-10-03 par le propriétaire dans phpMyAdmin (empreinte préparée par Claude Code), puis
+  changé par lui depuis *Mon profil*.
+
+**Fichiers / zones touchés** : `models/Paiement/` (`Paiement.model.php`, `Stripe.class.php`),
+`controllers/Utilisateur/Paiement.controller.php`, `inc/partials/reglement_client.php`, `inc/partials/reglement_admin.php`,
+`index.php`, `database.sql`, `models/Installation.class.php`, `config/config.php`, `config/config.local.example.php`,
+contrôleurs Espace, Administrateur et Supervision, `models/Espace/Espace.model.php`, `models/Supervision/Journal.class.php`,
+vues projet (client et administration), `inc/partials/document_item.php`, tableau de bord client, widget
+`paiements` de la supervision, `public/CSS/theme.css`, `public/CSS/supervision.css`, `README.md`,
+`docs/DEPLOIEMENT.md`, `docs/DECISIONS.md`, `docs/CONTEXTE_ACTIF.md`
+**Vérifications** : `php -l` ; en local (PHP 8.3, MariaDB 10.11) : mise à niveau d'une base au schéma 3 de `V2`
+(colonnes et table créées, ancien projet intact) ; parcours complet dans Chromium avec un faux serveur Stripe, 41
+contrôles réussis : accord + acompte payé, aperçu téléchargeable, livrable verrouillé (bouton et lien direct),
+validation refusée sans la case, paiement annulé puis repris, solde payé, projet livré, livrable téléchargé, retour
+rejoué sans double comptage ; webhook mal signé ou trop ancien refusé, webhook valide enregistré une seule fois ;
+projet sans acompte ; virements (acompte puis solde) ; paiement en ligne désactivé sans clés ; montant illisible
+refusé ; supervision (2 000,50 € encaissés) ; téléphone (390 px) sans défilement horizontal ; aucune erreur JavaScript,
+aucun warning PHP. Non testé : la vraie API Stripe (pas de compte ni d'accès réseau depuis l'environnement).
+**Référence** : PR de cette entrée (branche `claude/super-admin-dashboard-km2fp2`)
+**Suites** : voir « Points en suspens » (compte Stripe, clés, webhook, essai en mode test, CGV).
 
 ---
 
