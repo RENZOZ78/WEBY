@@ -4,7 +4,7 @@
 **À mettre à jour à chaque changement côté serveur** (voir [`CLAUDE.md`](../CLAUDE.md)).
 Aucun mot de passe ici : ils sont dans hPanel et dans `config/config.local.php` sur le serveur.
 
-Dernière mise à jour : 2026-11-22 (mise en ligne de la V3)
+Dernière mise à jour : 2026-12-02 (contrôles publics, inscription et sitemap)
 
 ## Vue d'ensemble
 
@@ -127,3 +127,10 @@ Utilisé pour la mise en ligne du 2026-10-02 (outils API Hostinger) :
   Ces domaines ne pointent pas vers Hostinger : sites inaccessibles. À nettoyer.
 - `fiteos.click`, `dofinvest.fr`, `dofinivest.com`, `okago.click`, `transport-deluxe.fr`, `lapasserelle.click`,
   `reno-construction.click`, `sportmaniax.com` : autres sites du compte, non concernés par ce dépôt.
+
+## Contrôles du 2026-12-02
+
+- Sitemap canonique `https://webycloudy.com/sitemap.xml` lu dans le navigateur (20 URL), envoyé dans Search Console : « Opération effectuée », 20 pages découvertes, lecture le jour même.
+- Inscription réelle : compte test créé, mail reçu en boîte principale Gmail, activation puis connexion par mot de passe réussies. Pages client projets/documents/demandes consultées, déconnexion effectuée. Compte conservé pour les contrôles complémentaires.
+- Contact : message de test accepté et confirmation du site affichée. Notification non retrouvée dans les deux Gmail consultés ; boîte Hostinger, présence de la demande en administration et journal à contrôler. Aucune conclusion sur la présence de smtp_pass ni sur le transport SMTP effectif.
+- Aucune configuration serveur ni aucun mot de passe modifiés ; accès au compte Hostinger portant les services du site indisponible pendant ces contrôles.
