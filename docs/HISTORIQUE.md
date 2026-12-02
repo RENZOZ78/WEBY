@@ -43,8 +43,7 @@ Ne jamais écrire de mot de passe ni de clé dans ce fichier.
       glacier). Restent à décider : un vrai bouton pause pour le bandeau défilant du haut d'accueil (`inc/header.php`,
       aujourd'hui pause au survol ou au toucher seulement), le sort des sur-titres en capitales et des chiffres 01–04
       des solutions (signalés par le détecteur, liés au balisage).
-- [ ] **Inscriptions de robots** (entrées du 2026-10-30) : créer un compte de test pour vérifier que le mail de
-      validation arrive (il commence par « Bonjour, ») ; dire s'il faut placer le bouton *Supprimer* de *Gestion
+- [ ] **Inscriptions de robots** (entrées du 2026-10-30) : test d'inscription et mail de validation validés le 2026-12-02 (salutation « Bonjour, ») ; dire s'il faut placer le bouton *Supprimer* de *Gestion
       complète* sous le login (sur téléphone il est dans la dernière colonne, à faire glisser) et s'il doit pouvoir
       supprimer d'autres comptes que les non validés. Si de nouveaux comptes de robots apparaissent, envisager un
       captcha (Cloudflare Turnstile ou hCaptcha, clé à créer par le propriétaire).
@@ -74,14 +73,11 @@ Ne jamais écrire de mot de passe ni de clé dans ce fichier.
       ouvrir quelques pages `secteurs/…`.
 - [ ] **Search Console** (entrée du 2026-10-08) : après fusion, vérifier que `https://webycloudy.com/projets.html`
       redirige vers *Site internet* et que `https://webycloudy.com/sitemap.xml` s'affiche ; dans Search Console,
-      *Sitemaps* → envoyer `sitemap.xml`, puis *Indexation des pages* → *Introuvable (404)* → « Valider la correction ».
+      *Sitemaps* : envoi réalisé le 2026-12-02, 20 pages découvertes, « Opération effectuée ». Reste : *Indexation des pages* → *Introuvable (404)* → « Valider la correction ».
       Si d'autres adresses restent en 404, les lister (bouton de la ligne) pour ajouter leur redirection.
-- [ ] **Compléter le tableau « Hors site »** de `docs/CONTEXTE_ACTIF.md` (SEO, Instagram, Leboncoin, acquisition).
-- [ ] **Changer les mots de passe** communiqués pendant la mise en ligne du 2026-10-02 : compte super-admin du site
-      (`admin`, depuis *Mon profil*) et utilisateur MySQL `u181593296_weby` (hPanel, puis reporter le nouveau mot de
-      passe dans `config/config.local.php` sur le serveur).
-- [ ] **Tester l'envoi des mails** en production : formulaire de contact, création de compte (mail de validation),
-      réponse de l'agence à une demande. Expéditeur : `info@webycloudy.com`.
+- [x] **Tableau « Hors site »** actualisé le 2026-12-02 : SEO vérifié, limites d'accès Instagram/Leboncoin et sources datées explicitées ; URL des profils à obtenir.
+- **Rotation des mots de passe** : laissée de côté à la demande du propriétaire le 2026-12-02 ; aucune rotation effectuée.
+- [ ] **Mails en production** : inscription, réception du mail de validation en boîte principale Gmail, activation, connexion et déconnexion testées le 2026-12-02. Contact : accusé de réception du site obtenu, mais notification absente des deux Gmail consultés ; contrôler la boîte Hostinger et le journal avant de conclure. Réponse de l'agence non testée.
 - [ ] **Valider les tarifs indicatifs** ajoutés faute d'information dans le brief : forfait mensuel de gestion,
       facturation, image de marque (« sur devis »), acquisition clients (300 €/mois), site + blog (450 €),
       e-commerce (700 €). Fichiers `inc/content_*.php`.
@@ -89,7 +85,7 @@ Ne jamais écrire de mot de passe ni de clé dans ce fichier.
       du 2026-10-03 au soir (PR #9 et #10). Contrôler le rendu sur le site en ligne, sur téléphone et sur
       ordinateur, avec la police Poppins.
 - [ ] **Déploiement automatique Hostinger** : il ne s'est plus déclenché entre la PR #4 et le 2026-10-03 (relancé à la
-      main). Après chaque fusion dans `V2`, vérifier que le serveur a reçu la nouvelle version ; chercher la cause
+      main). Après chaque fusion dans `V3`, vérifier que le serveur a reçu la nouvelle version ; chercher la cause
       (webhook GitHub de l'installation Hostinger, à voir dans hPanel *Sites → webycloudy.com → Avancé → Git*).
       Il a fonctionné seul pour la PR #19 (2026-10-30, version en ligne environ 20 s après la fusion).
 - [ ] **PHP** (entrée du 2026-10-30) : après fusion de la PR #20, vérifier que le site ne renvoie plus l'en-tête
@@ -106,6 +102,25 @@ Ne jamais écrire de mot de passe ni de clé dans ce fichier.
 - [ ] **Réalisations et photos** (audit design du 2026-11-21, non traité dans la V3) : les liens « Voir le site »
       ouvrent encore des adresses `*.netlify.app` (les publier sur `*.webycloudy.com` ou ne garder que les captures) ;
       les photos de banque d'images sont à remplacer par de vrais livrables et une vraie photo.
+
+---
+
+## 2026-12-02 — Suivi V3, sitemap et tests réels après mise en ligne
+
+**Demande** : traiter les points du bilan hebdomadaire, en laissant les mots de passe de côté ; accord spécifique obtenu pour le compte test et les conditions d'utilisation.
+
+**Réalisé** :
+- Consigne du bilan programmé « Bilan WebyCloudy » modifiée dans ChatGPT et relue après enregistrement : lecture de WEBY/V3, V2 réservée au secours, distinction avec la plateforme IA, faits et accès manquants datés. Horaire conservé.
+- Search Console : sitemap canonique sans www envoyé ; Google affiche « Opération effectuée », lecture du 2026-12-02 et 20 pages découvertes. L'ancien sitemap www de 2023 reste en erreur, sans suppression.
+- Formulaire de contact : un message explicitement technique envoyé en production, accusé de réception affiché. Notification non retrouvée dans les deux Gmail consultés, y compris les indésirables ; la réception dans l'administration et la boîte Hostinger reste à vérifier.
+- Compte test créé : mail de validation reçu dans la boîte principale Gmail, lien suivi, activation réussie ; reconnexion par mot de passe, pages projets, documents et demandes ouvertes ; déconnexion confirmée. Compte de test conservé pour permettre les contrôles complémentaires.
+- Tableau hors site renseigné : Metricool ne contient que Sportmaniax (contrôle du jour) ; Instagram et Leboncoin restent partiellement inaccessibles, avec source et date explicites.
+- Brouillons V2 #8, #12, #14 et #24 examinés : reprise de leurs informations dans [la note d'archive](audits/2026-12-02-reprise-docs-v2.md) ; les trois exports PNG de #8 sont récupérés à SHA identique dans docs/marque/. La planche ancienne ne remplace pas la charte V3. Fermeture des anciens brouillons après conservation dans la nouvelle PR, sans suppression de branche.
+
+**Fichiers / zones touchés** : ChatGPT (consigne du bilan), Search Console (sitemap), site (données de test), docs/CONTEXTE_ACTIF.md, docs/HISTORIQUE.md, docs/DEPLOIEMENT.md, docs/audits/2026-12-02-reprise-docs-v2.md, docs/marque/.
+**Vérifications** : UI du bilan relue ; succès Search Console et sitemap XML à 20 URL ; mail reçu puis activation et connexion réussies ; vérification des SHA des images. Documentation et images d'archive uniquement dans la PR.
+**Référence** : PR de la branche docs/suivi-v3-2026-12-02 ; anciens brouillons #8, #12, #14, #24.
+**Suites** : contrôle Hostinger/admin du contact (session adaptée indisponible), validation des tarifs et fourniture de l'avatar par le propriétaire ; URL Instagram/Leboncoin et connexion Metricool à compléter. Aucun changement de mot de passe. Test sur vrai téléphone et réponse de l'agence toujours non réalisés.
 
 ---
 

@@ -4,7 +4,7 @@
 À lire en premier, avant toute tâche ou tout conseil. Doit rester **court** (une page) : l'ancien part dans
 [`HISTORIQUE.md`](HISTORIQUE.md), les choix durables dans [`DECISIONS.md`](DECISIONS.md).
 
-Dernière mise à jour : 2026-11-22 — par Claude Code (V3 mise en ligne)
+Dernière mise à jour : 2026-12-02 — par Codex (suivi V3 et contrôles après mise en ligne)
 
 > Ce dépôt est **public** : ne rien écrire ici de confidentiel (mots de passe, données clients, chiffres privés).
 
@@ -13,8 +13,7 @@ Dernière mise à jour : 2026-11-22 — par Claude Code (V3 mise en ligne)
 - **Site** : V3 en ligne sur https://webycloudy.com depuis le 2026-11-22 (PHP 8.4 / MySQL, Hostinger,
   branche `V3` déployée automatiquement ; `V2` gardée en secours). Détails : [`DEPLOIEMENT.md`](DEPLOIEMENT.md).
 - **Contenu du site** : vitrine de l'agence, prestations (lancement & financement, gestion, site internet,
-  marketing & croissance), une page par métier accompagné (12 métiers, `secteurs/…`, en PR), espace client, administration, et supervision du super admin (audience, journal
-  d'activité, tableau de bord personnalisable) — en PR, pas encore en ligne.
+  marketing & croissance), une page par métier accompagné (12 métiers, `secteurs/…`), espace client, administration et supervision du super admin. Le sitemap public contient les 12 pages métier et l'espace client a été consulté en production ; l'administration et la supervision restent à contrôler avec un accès autorisé.
 - **Phase** : suivi de la V3 après mise en ligne (envoi réel du formulaire, espace client, avatar), puis acquisition.
 - **V3** (2026-11-22) : corrections de l'audit design ([`audits/2026-11-21-audit-design.md`](audits/2026-11-21-audit-design.md)),
   PR #25 à #33 : « 95 % » retirés, devis et appel mis en avant, barre « Appeler / Devis » sur mobile, accueil
@@ -24,8 +23,9 @@ Dernière mise à jour : 2026-11-22 — par Claude Code (V3 mise en ligne)
 
 ## Priorités en cours (3 maximum)
 
-1. **Sécuriser la production** : changer les mots de passe communiqués pendant la mise en ligne, tester les mails,
-   contrôler après chaque fusion que le déploiement automatique est bien parti (il s'était arrêté après la PR #4).
+1. **Finir les contrôles de production** : notification du formulaire de contact à vérifier dans Hostinger ;
+   inscription, mail de validation Gmail et connexion client validés le 2026-12-02. Contrôler chaque déploiement.
+   La rotation des mots de passe est laissée de côté à la demande du propriétaire le 2026-12-02.
 2. **Valider les contenus** : tarifs indicatifs, cycle animé de l'accueil (4 phases), textes des 12 métiers, photos réelles.
 3. **Nettoyer** : fichiers inutiles déployés (`.idea/`, `.vscode/`, `node_modules/`), `backup_v1`, anciennes copies
    sur `webycloudy.fr` / `.xyz`.
@@ -34,14 +34,17 @@ Le détail à cocher est dans « Points en suspens » de [`HISTORIQUE.md`](HISTO
 
 ## Hors site (marque, acquisition)
 
-À compléter par le propriétaire ou par l'assistant qui travaille le sujet — état non renseigné à ce jour :
+État daté ; « inaccessible » ne signifie pas absence d'activité :
 
 | Sujet | État | Dernière avancée |
 |---|---|---|
-| SEO | Search Console active ; 8 pages indexées, 6 non (404 de l'ancien site, doublons) au 2026-10-04 | 2026-10-08 : redirections V1, URL canoniques, `sitemap.xml` et `robots.txt` (PR) ; envoyer le sitemap après fusion |
-| Instagram | non renseigné | — |
-| Leboncoin | non renseigné | — |
-| Acquisition / conversion | Très peu de vrais visiteurs : les 464 « visiteurs » d'octobre étaient surtout des robots ; aucune vraie demande | 2026-10-30 : audience comptée par le navigateur et clics téléphone / mail mesurés, robots comptés à part (en ligne, PR #21) ; les 2 « demandes » reçues étaient du spam : filtre anti-spam et suppression des demandes (PR) ; priorité : amener du trafic, puis renforcer la confiance |
+| SEO | Search Console accessible ; 19 pages indexées, 32 non indexées dans la vue d'ensemble consultée le 2026-12-02 | Sitemap sans www envoyé et lu le 2026-12-02 : « Opération effectuée », 20 pages découvertes ; ancien sitemap www de 2023 encore en erreur |
+| Instagram | Compte signalé existant dans le bilan du 2026-11-30 ; publications et statistiques non vérifiées ici | 2026-12-02 : Metricool ne donne accès qu'à Sportmaniax ; connecter la marque WebyCloudy et confirmer l'URL du profil |
+| Leboncoin | Annonces et statistiques privées non accessibles ; activité actuelle non établie | Bilan du 2026-11-30 : présence publique non identifiée avec certitude ; fournir le lien du profil ou des annonces pour le suivi |
+| Acquisition / conversion | Très peu de vrais visiteurs : les 464 « visiteurs » d'octobre étaient surtout des robots ; aucune vraie demande confirmée dans cet ancien relevé | 2026-10-30 : audience comptée par le navigateur et clics téléphone / mail mesurés, robots comptés à part (en ligne, PR #21) ; les 2 « demandes » reçues étaient du spam : filtre anti-spam et suppression des demandes (en ligne, PR #23) ; priorité : amener du trafic, puis renforcer la confiance |
+
+Le bilan programmé « Bilan WebyCloudy » lit désormais explicitement `RENZOZ78/WEBY` sur `V3` (consigne modifiée
+et relue le 2026-12-02 ; fréquence conservée : lundi 15 h 12, heure française).
 
 ## Sujets ouverts / à trancher
 
