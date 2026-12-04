@@ -75,6 +75,8 @@
     <?php $agentVocal = (string)($site['assistant_vocal_agent_id'] ?? ""); ?>
     <?php if(!$page_privee && $agentVocal !== ""): //assistant vocal ElevenLabs (voix ou texte), pages visiteur uniquement ?>
       <elevenlabs-convai agent-id="<?= htmlspecialchars($agentVocal) ?>"></elevenlabs-convai>
+      <script>/* téléphone : petite pastille (avatar, appel, message) au lieu du grand bandeau */
+        if (window.matchMedia("(max-width: 767.98px)").matches) document.currentScript.previousElementSibling.setAttribute("variant", "tiny");</script>
       <script src="https://unpkg.com/@elevenlabs/convai-widget-embed" async type="text/javascript"></script>
     <?php endif; ?>
 
