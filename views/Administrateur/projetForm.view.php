@@ -51,6 +51,24 @@
             </div>
           </div>
 
+          <div class="row g-3 mb-3">
+            <div class="col-sm-7">
+              <label for="montant" class="form-label">Montant TTC <span class="text-muted-wc fw-normal">(€, facultatif)</span></label>
+              <input type="text" inputmode="decimal" class="form-control" id="montant" name="montant" maxlength="12" value="<?= PaiementManager::champMontant($projet['montant'] ?? 0) ?>" placeholder="1200">
+              <div class="form-text">Celui du devis. Vide = pas de règlement en ligne, livrables libres.</div>
+            </div>
+            <div class="col-sm-5">
+              <label for="acompte_pct" class="form-label">Acompte</label>
+              <select class="form-select" id="acompte_pct" name="acompte_pct">
+                <?php $pctCourant = (int)($projet['acompte_pct'] ?? 30); foreach([0, 20, 30, 40, 50, 100] as $pct) : ?>
+                  <option value="<?= $pct ?>"<?= $pctCourant === $pct ? " selected" : "" ?>><?= $pct === 0 ? "Aucun" : $pct." %" ?></option>
+                <?php endforeach; ?>
+                <?php if(!in_array($pctCourant, [0, 20, 30, 40, 50, 100], true)) : ?><option value="<?= $pctCourant ?>" selected><?= $pctCourant ?> %</option><?php endif; ?>
+              </select>
+              <div class="form-text">Demandé à l'accord du devis.</div>
+            </div>
+          </div>
+
           <div class="mb-4">
             <label for="note" class="form-label">Message visible par le client</label>
             <textarea class="form-control" id="note" name="note" rows="3" maxlength="2000" placeholder="Ex : Maquette envoyée, en attente de votre validation."><?= $projet['note'] ?? "" ?></textarea>
@@ -75,6 +93,8 @@
             <?php $etapeCourante = (int)$projet['etape']; $compact = false; include "inc/partials/etapes.php"; ?>
           </div>
 
+          <?php include "inc/partials/reglement_admin.php"; ?>
+
           <div class="dash-card mb-4">
             <h2><span><i class="fas fa-upload"></i>Déposer un document</span></h2>
             <form method="post" action="<?= URL ?>administration/validation_document" enctype="multipart/form-data" class="needs-validation" novalidate>
@@ -98,6 +118,15 @@
                     <?php endforeach; ?>
                   </select>
                 </div>
+              </div>
+              <div class="mb-3">
+                <label for="acces" class="form-label">Accès du client</label>
+                <select class="form-select" id="acces" name="acces">
+                  <?php foreach(PaiementManager::ACCES_DOCUMENT as $cle => $libelle) : ?>
+                    <option value="<?= $cle ?>"><?= $libelle ?></option>
+                  <?php endforeach; ?>
+                </select>
+                <div class="form-text">Aperçu : un extrait qui prouve l'avancement, toujours visible. Livrable final : visible, mais téléchargeable seulement une fois le projet réglé.</div>
               </div>
               <button type="submit" class="btn btn-cyan w-100"><i class="fas fa-cloud-arrow-up me-2"></i>Ajouter au projet</button>
             </form>
@@ -125,6 +154,7 @@
               <li><i class="fas fa-circle-check"></i><span>Vous créez ici son projet : il le voit immédiatement dans son espace.</span></li>
               <li><i class="fas fa-circle-check"></i><span>À chaque avancée, vous changez l'étape et laissez un message.</span></li>
               <li><i class="fas fa-circle-check"></i><span>Vous déposez devis, factures et livrables : il les télécharge.</span></li>
+              <li><i class="fas fa-circle-check"></i><span>Avec un montant : le client accepte le devis et règle l'acompte, voit l'aperçu, valide le travail, règle le solde, puis télécharge les livrables finaux.</span></li>
             </ul>
           </div>
         <?php endif; ?>

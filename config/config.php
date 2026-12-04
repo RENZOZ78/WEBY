@@ -68,6 +68,10 @@
     "admin_login" => "",
     "admin_mail" => "",
     "admin_password" => "",
+    //paiement en ligne Stripe : cles a placer uniquement dans config/config.local.php (vides = paiement en ligne desactive)
+    "stripe_secret_key" => "",
+    "stripe_webhook_secret" => "",
+    "stripe_api" => "https://api.stripe.com/v1/",
   ];
 
   //surcharge locale (identifiants de production) : config/config.local.php, jamais versionne

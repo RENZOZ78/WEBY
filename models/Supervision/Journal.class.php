@@ -15,6 +15,7 @@
       "demandes" => "Demandes",
       "projets" => "Projets",
       "documents" => "Documents",
+      "paiements" => "Accords et paiements",
       "droits" => "Droits",
     ];
 
@@ -39,6 +40,11 @@
       "contact_bloque" => ["Message de contact bloqué (spam)", "fa-shield-halved", "securite"],
       "mail_echec" => ["Échec d'envoi d'un mail (SMTP)", "fa-envelope-open", "securite"],
       "projet_cree" => ["Projet créé", "fa-diagram-project", "projets"],
+      "devis_accepte" => ["Devis accepté par le client", "fa-handshake", "paiements"],
+      "travail_valide" => ["Travail validé par le client", "fa-check-double", "paiements"],
+      "paiement_recu" => ["Paiement en ligne reçu", "fa-credit-card", "paiements"],
+      "paiement_virement" => ["Règlement enregistré (virement)", "fa-building-columns", "paiements"],
+      "paiement_erreur" => ["Incident de paiement", "fa-triangle-exclamation", "paiements"],
       "projet_modifie" => ["Projet mis à jour", "fa-pen-to-square", "projets"],
       "projet_supprime" => ["Projet supprimé", "fa-trash", "projets"],
       "document_ajoute" => ["Document déposé", "fa-file-arrow-up", "documents"],

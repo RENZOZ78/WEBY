@@ -83,6 +83,7 @@ a.sv-stat:hover { border-color: var(--wc-border-strong); transform: translateY(-
 .sv-cat-demandes { color: var(--wc-cyan) !important; }
 .sv-cat-projets, .sv-cat-documents { color: var(--wc-gold-2) !important; }
 .sv-cat-droits { color: var(--wc-violet) !important; }
+.sv-cat-paiements { color: var(--wc-green) !important; }
 .sv-ev { display: inline-block; width: 1.6rem; }
 .sv-detail { color: var(--wc-muted); font-size: .88rem; min-width: 14rem; }
 .sv-filtres { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); align-items: end; gap: 1rem; margin-bottom: 1.5rem; padding: 1.2rem; background: var(--wc-surface); border: 1px solid var(--wc-border); border-radius: var(--wc-radius); }

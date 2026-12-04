@@ -3,6 +3,8 @@
   require_once("./models/Supervision/Journal.class.php");
   require_once("models/Espace/Espace.model.php");
   require_once("models/Utilisateur/Utilisateur.model.php");
+  require_once("models/Paiement/Paiement.model.php");
+  require_once("models/Paiement/Stripe.class.php");
 
   /**
    * Espace client : tableau de bord, suivi des projets, documents et demandes.
@@ -12,10 +14,29 @@
 
     private $espaceManager;
     private $utilisateurManager;
+    private $paiementManager;
 
     public function __construct(){
       $this->espaceManager = new EspaceManager();
       $this->utilisateurManager = new UtilisateurManager();
+      $this->paiementManager = new PaiementManager();
+    }
+
+    //marque les livrables finaux pas encore debloques (projet non regle) : "verrouille" => true
+    private function marquerVerrous($documents){
+      $debloques = [];
+      foreach($documents as &$document){
+        $document['verrouille'] = false;
+        if(($document['acces'] ?? "libre") !== "final") continue;
+        $id = (int)$document['projet_id'];
+        if(!isset($debloques[$id])){
+          $projet = $this->espaceManager->getProjet($id, $this->login());
+          $debloques[$id] = $projet ? $this->paiementManager->livrablesDebloques($projet) : false;
+        }
+        $document['verrouille'] = !$debloques[$id];
+      }
+      unset($document);
+      return $documents;
     }
 
     private function login(){
@@ -42,7 +63,7 @@
     public function tableau(){
       $login = $this->login();
       $projets = $this->espaceManager->getProjetsUtilisateur($login);
-      $documents = array_slice($this->espaceManager->getDocumentsUtilisateur($login), 0, 5);
+      $documents = $this->marquerVerrous(array_slice($this->espaceManager->getDocumentsUtilisateur($login), 0, 5));
       $demandes = $this->espaceManager->getDemandesUtilisateur($login);
       $this->pageEspace("./views/Utilisateur/tableau.view.php", "Bonjour ".$login, "Votre espace client", "Mon espace", [
         "projets" => $projets,
@@ -61,15 +82,20 @@
     public function projet($id){
       $projet = $this->espaceManager->getProjet($id, $this->login());
       if(!$projet) throw new Exception("Ce projet n'existe pas");
+      if(($_GET['paiement'] ?? "") === "annule"){
+        Toolbox::ajouterMessageAlerte("Le paiement n'a pas été effectué. Vous pouvez le reprendre quand vous voulez depuis cette page.", Toolbox::COULEUR_ORANGE);
+      }
       $this->pageEspace("./views/Utilisateur/projet.view.php", $projet['titre'], EspaceManager::TYPES[$projet['type']] ?? "Projet", "Projet", [
         "projet" => $projet,
-        "documents" => $this->espaceManager->getDocumentsProjet($projet['id']),
+        "documents" => $this->marquerVerrous($this->espaceManager->getDocumentsProjet($projet['id'])),
+        "reglement" => $this->paiementManager->getEtat($projet),
+        "paiement_en_ligne" => Stripe::estConfigure(),
       ]);
     }
 
     public function documents(){
       $this->pageEspace("./views/Utilisateur/documents.view.php", "Mes documents", "Devis, factures, contrats et rapports", "Mes documents", [
-        "documents" => $this->espaceManager->getDocumentsUtilisateur($this->login()),
+        "documents" => $this->marquerVerrous($this->espaceManager->getDocumentsUtilisateur($this->login())),
       ]);
     }
 
@@ -77,6 +103,11 @@
     public function document($id){
       $document = $this->espaceManager->getDocument($id, $this->login());
       if(!$document) throw new Exception("Ce document n'existe pas");
+      //livrable final : telechargeable seulement une fois le projet regle
+      if($this->marquerVerrous([$document])[0]['verrouille']){
+        Toolbox::ajouterMessageAlerte("Ce livrable sera disponible dès le règlement du projet.", Toolbox::COULEUR_ORANGE);
+        Toolbox::redirection("compte/projet/".(int)$document['projet_id']);
+      }
       Journal::ajouter("document_telecharge", $document['nom']);
       Toolbox::envoyerFichier("storage/documents/".$document['fichier'], $document['nom']);
     }

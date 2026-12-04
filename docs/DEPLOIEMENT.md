@@ -39,13 +39,15 @@ Réglages en place (vérifiés le 2026-10-03) : installation GitHub `RENZOZ78` a
 branche `V3` (depuis le 2026-11-22), déploiement à la racine du site (`public_html`), déploiement automatique activé.
 
 Fichiers présents sur le serveur mais **absents du dépôt** (le déploiement ne les écrase pas) :
-- `config/config.local.php` : identifiants de la base, adresse de contact, compte super-admin initial.
+- `config/config.local.php` : identifiants de la base, adresse de contact, compte super-admin initial, clés Stripe.
   Modèle : `config/config.local.example.php`.
 - `storage/.installed` : marqueur de fin d'installation. Le supprimer relance l'installation au chargement
   suivant (tables créées si absentes, compte super-admin créé s'il n'en existe aucun).
-- `storage/.schema` : version du schéma installée (2 depuis la supervision, 3 depuis la mesure par le navigateur). Quand le code porte une version
+- `storage/.schema` : version du schéma installée (2 depuis la supervision, 3 depuis la mesure par le navigateur, 4 depuis le
+  paiement des projets). Quand le code porte une version
   plus récente (`Installation::VERSION`), les nouvelles tables de `database.sql` sont créées automatiquement au
-  premier chargement qui suit le déploiement, sans toucher aux données existantes.
+  premier chargement qui suit le déploiement, sans toucher aux données existantes ; les colonnes ajoutées aux tables
+  existantes (`Installation::COLONNES`) le sont aussi (`ALTER TABLE … ADD COLUMN` si elles manquent).
 - `storage/.sel` : sel secret de la mesure d'audience (empreinte anonyme des visiteurs), créé automatiquement.
 - `storage/documents/` : documents déposés pour les clients.
 
@@ -56,7 +58,9 @@ schéma) `visites` (mesure d'audience, sans IP), `journal` (journal d'activité,
 (tableau de bord personnalisé). Depuis la version 3 du schéma : `pages_vues` (mesure d'audience envoyée par le
 navigateur, sans IP ; remplace `visites`, qui n'est plus alimentée ni affichée et peut être supprimée à la main) et
 `pages_servies` (toutes les pages publiques servies, robots compris, pour compter les robots écartés) et
-`clics_contact` (clics sur le téléphone, le mail, WhatsApp). Ces tables, `visites` et le journal sont purgés automatiquement au-delà
+`clics_contact` (clics sur le téléphone, le mail, WhatsApp). Depuis la version 4 : `paiements` (acomptes et soldes
+des projets, Stripe ou virement ; jamais purgée), colonnes `montant`, `acompte_pct`, `accord_at`, `valide_at` de
+`projets` et `acces` de `documents` (libre, aperçu, livrable final). Ces tables, `visites` et le journal sont purgés automatiquement au-delà
 de 400 jours.
 
 ## Configuration
@@ -100,6 +104,26 @@ depuis un téléphone, connexion à l'espace client.
 **Retour à la V2** en cas de problème grave : rebasculer la branche déployée sur `V2` (hPanel → *Avancé → Git*, ou
 API `hosting_deploy` avec la branche `V2`). `V2` n'est pas modifiée (décision du 2026-11-21 : pas de fusion de
 `V3` dans `V2`).
+
+## Paiement en ligne (Stripe)
+
+Le client paie sur la page sécurisée de Stripe (Checkout) : aucune donnée bancaire ne passe par le site.
+Tant que les clés ne sont pas renseignées, le paiement en ligne est désactivé : le client voit « règlement par
+virement » et l'agence enregistre les virements reçus dans la page du projet.
+
+Mise en service (à faire par le propriétaire, avec le compte Stripe de l'entreprise) :
+1. Tableau de bord Stripe → *Développeurs* → *Clés API* : copier la **clé secrète** (`sk_test_…` pour les essais,
+   `sk_live_…` en production).
+2. *Développeurs* → *Webhooks* → *Ajouter un endpoint* : URL `https://webycloudy.com/paiement/webhook`, événements
+   `checkout.session.completed` et `checkout.session.async_payment_succeeded` ; copier le **secret de signature**
+   (`whsec_…`).
+3. Ajouter dans `config/config.local.php` sur le serveur (gestionnaire de fichiers hPanel) :
+   `"stripe_secret_key" => "…",` et `"stripe_webhook_secret" => "…",` — jamais dans le dépôt.
+4. Essayer d'abord avec les clés de test (carte `4242 4242 4242 4242`, date future, CVC quelconque), puis passer
+   aux clés `live` (et créer le webhook en mode live, son secret est différent).
+
+Le paiement est confirmé deux fois, sans double comptage : au retour du client (session relue chez Stripe) et par le
+webhook (signature vérifiée), qui suffit si le client ferme la page. Montant et devise sont contrôlés.
 
 ## Sauvegarde et retour arrière
 

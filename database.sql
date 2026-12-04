@@ -19,6 +19,8 @@ CREATE TABLE IF NOT EXISTS utilisateur (
 
 -- Projets suivis dans l'espace client (un projet = une prestation vendue à un client)
 -- etape : 1 = devis, 2 = en cours, 3 = validation, 4 = livré
+-- montant : prix TTC en centimes (0 = pas de paiement en ligne) ; acompte_pct : part demandée à l'accord du devis
+-- accord_at : devis accepté par le client ; valide_at : travail validé par le client
 CREATE TABLE IF NOT EXISTS projets (
   id INT AUTO_INCREMENT PRIMARY KEY,
   login VARCHAR(50) NOT NULL,
@@ -26,12 +28,17 @@ CREATE TABLE IF NOT EXISTS projets (
   type VARCHAR(40) NOT NULL DEFAULT 'autre',
   etape TINYINT NOT NULL DEFAULT 1,
   note TEXT NULL,
+  montant INT NOT NULL DEFAULT 0,
+  acompte_pct TINYINT NOT NULL DEFAULT 0,
+  accord_at DATETIME NULL,
+  valide_at DATETIME NULL,
   created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   INDEX idx_projets_login (login)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- Documents déposés par l'agence pour un client (devis, factures, statuts, rapports…)
+-- acces : libre (toujours téléchargeable), apercu (extrait montré avant paiement), final (livrable débloqué après paiement)
 CREATE TABLE IF NOT EXISTS documents (
   id INT AUTO_INCREMENT PRIMARY KEY,
   projet_id INT NOT NULL,
@@ -39,6 +46,7 @@ CREATE TABLE IF NOT EXISTS documents (
   nom VARCHAR(150) NOT NULL,
   fichier VARCHAR(255) NOT NULL,
   categorie VARCHAR(30) NOT NULL DEFAULT 'autre',
+  acces VARCHAR(10) NOT NULL DEFAULT 'libre',
   taille INT NOT NULL DEFAULT 0,
   created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   INDEX idx_documents_projet (projet_id),
@@ -143,4 +151,23 @@ CREATE TABLE IF NOT EXISTS preferences (
   cle VARCHAR(50) NOT NULL,
   valeur TEXT NOT NULL,
   PRIMARY KEY (login, cle)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Paiements des projets : acompte à l'accord du devis, solde à la validation (Stripe ou virement enregistré à la main)
+-- montant en centimes ; statut : en_attente, paye, annule
+CREATE TABLE IF NOT EXISTS paiements (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  projet_id INT NOT NULL,
+  login VARCHAR(50) NOT NULL,
+  type VARCHAR(10) NOT NULL,
+  montant INT NOT NULL,
+  statut VARCHAR(12) NOT NULL DEFAULT 'en_attente',
+  moyen VARCHAR(12) NOT NULL DEFAULT 'stripe',
+  stripe_session VARCHAR(255) NULL,
+  reference VARCHAR(255) NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  paye_at DATETIME NULL,
+  INDEX idx_paiements_projet (projet_id),
+  INDEX idx_paiements_session (stripe_session),
+  INDEX idx_paiements_paye (paye_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

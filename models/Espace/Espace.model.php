@@ -86,8 +86,8 @@
       return $document ?: null;
     }
 
-    public function bdAjouterDocument($projetId, $login, $nom, $fichier, $categorie, $taille){
-      $this->requete("INSERT INTO documents (projet_id, login, nom, fichier, categorie, taille) VALUES (?, ?, ?, ?, ?, ?)", [(int)$projetId, $login, $nom, $fichier, $categorie, (int)$taille]);
+    public function bdAjouterDocument($projetId, $login, $nom, $fichier, $categorie, $taille, $acces = "libre"){
+      $this->requete("INSERT INTO documents (projet_id, login, nom, fichier, categorie, taille, acces) VALUES (?, ?, ?, ?, ?, ?, ?)", [(int)$projetId, $login, $nom, $fichier, $categorie, (int)$taille, $acces]);
       return (int)$this->getBdd()->lastInsertId();
     }
 

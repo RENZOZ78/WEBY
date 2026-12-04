@@ -41,8 +41,8 @@
           <?php else : ?>
             <?php foreach($documents as $document) : ?>
               <div class="list-item">
-                <span class="icon"><i class="fas fa-file-lines"></i></span>
-                <div class="txt"><a href="<?= URL ?>compte/document/<?= $document['id'] ?>"><?= $document['nom'] ?></a><small><?= EspaceManager::CATEGORIES_DOCUMENT[$document['categorie']] ?? "" ?> · <?= Toolbox::dateFr($document['created_at'], false) ?></small></div>
+                <span class="icon"><i class="fas <?= !empty($document['verrouille']) ? "fa-lock" : "fa-file-lines" ?>"></i></span>
+                <div class="txt"><?php if(!empty($document['verrouille'])) : ?><a href="<?= URL ?>compte/projet/<?= (int)$document['projet_id'] ?>"><?= $document['nom'] ?></a><?php else : ?><a href="<?= URL ?>compte/document/<?= $document['id'] ?>"><?= $document['nom'] ?></a><?php endif; ?><small><?= EspaceManager::CATEGORIES_DOCUMENT[$document['categorie']] ?? "" ?> · <?= Toolbox::dateFr($document['created_at'], false) ?></small></div>
                 <a href="<?= URL ?>compte/document/<?= $document['id'] ?>" class="btn btn-light btn-sm" aria-label="Télécharger"><i class="fas fa-download"></i></a>
               </div>
             <?php endforeach; ?>
