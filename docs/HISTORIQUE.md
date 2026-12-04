@@ -139,9 +139,9 @@ chaque demande (nom, activité, coordonnées, besoin, créneau de rappel), prév
 **Vérifications** : `php -l` sur tous les fichiers ; en local (PHP 8.3 + MariaDB) webhook signé → demande créée
 et visible dans *Administration → Demandes* ; renvoi du même webhook ignoré ; mauvaise signature et signature de plus
 de 30 min refusées (401) ; autre agent ignoré ; conversation vide sans demande ; Telegram appelé (jeton factice
-refusé, jeton absent du journal) ; widget absent des pages privées ; widget affiché sur webycloudy.com (injecté
+refusé, jeton absent du journal) ; MySQL en mode strict : besoin long et accentué enregistré sans dépasser les colonnes ; erreur SQL simulée → réponse 500, rien de gardé, le renvoi du webhook crée bien la demande (relecture Codex, PR #40) ; widget absent des pages privées ; widget affiché sur webycloudy.com (injecté
 temporairement dans le navigateur, sans mise en ligne) et décalage vertical contrôlé.
-**Référence** : PR vers `V3` (branche `claude/assistant-vocal-v3`)
+**Référence** : PR #40 vers `V3` (branche `claude/assistant-vocal-v3`)
 **Suites** : voir « Points en suspens ».
 
 ## 2026-12-02 — Suivi V3, sitemap et tests réels après mise en ligne

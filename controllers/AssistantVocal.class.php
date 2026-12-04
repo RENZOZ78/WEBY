@@ -45,27 +45,33 @@
       $demande = self::extraireDemande($d);
       $conversationId = mb_substr((string)$d['conversation_id'], 0, 100);
 
-      //ElevenLabs peut renvoyer le même webhook : une conversation ne crée qu'une seule demande
-      $manager = new EspaceManager();
-      if(!$manager->bdReserverAppelVocal($conversationId)) self::repondre(200, "duplicate");
-
-      //conversation sans prénom ni coordonnées (essai, visiteur parti) : notée au journal, pas de demande
-      if($demande['prenom'] === "" && $demande['contact'] === ""){
-        Journal::ajouter("assistant_vocal_vide", "conversation sans coordonnées · ".$conversationId, "assistant_vocal");
-        self::repondre(200, "stored");
-      }
-
+      //conversation sans prénom ni coordonnées (essai, visiteur parti) : notée, mais pas de demande
+      $vide = $demande['prenom'] === "" && $demande['contact'] === "";
       $nom = trim($demande['prenom'].($demande['entreprise'] !== "" ? " (".$demande['entreprise'].")" : ""));
       $mail = filter_var($demande['contact'], FILTER_VALIDATE_EMAIL) ? $demande['contact'] : "";
       $sujet = "Assistant vocal : ".($demande['besoin'] !== "" ? $demande['besoin'] : "demande de rappel");
       $message = self::texteDemande($demande, $conversationId);
 
-      $id = $manager->bdCreerDemande(null,
-        Securite::secureHTML(mb_substr($nom !== "" ? $nom : "Visiteur (assistant vocal)", 0, 100)),
-        Securite::secureHTML(mb_substr($mail, 0, 150)),
-        Securite::secureHTML(mb_substr($sujet, 0, 150)),
-        Securite::secureHTML($message));
-      $manager->bdLierAppelVocal($conversationId, $id);
+      //valeurs stockées échappées (comme le formulaire de contact), coupées à la taille des colonnes APRÈS échappement
+      $enregistrement = $vide ? null : [
+        "nom" => self::encoderTronquer($nom !== "" ? $nom : "Visiteur (assistant vocal)", 100),
+        "mail" => self::encoderTronquer($mail, 150),
+        "sujet" => self::encoderTronquer($sujet, 150),
+        "message" => Securite::secureHTML($message),
+      ];
+
+      //une conversation = une demande, même si ElevenLabs renvoie le webhook ; tout ou rien (transaction)
+      try {
+        $id = (new EspaceManager())->bdEnregistrerAppelVocal($conversationId, $enregistrement);
+      } catch (Throwable $e) {
+        error_log("Assistant vocal : enregistrement impossible : ".$e->getMessage());
+        self::repondre(500, "Storage error"); //ElevenLabs renverra le webhook
+      }
+      if($id === false) self::repondre(200, "duplicate");
+      if($vide){
+        Journal::ajouter("assistant_vocal_vide", "conversation sans coordonnées · ".$conversationId, "assistant_vocal");
+        self::repondre(200, "stored");
+      }
       Journal::ajouter("demande_vocale", "n°".$id." · ".mb_substr($nom, 0, 60)." · ".mb_substr($demande['besoin'], 0, 100), "assistant_vocal");
 
       $lien = URL."administration/demande/".$id;
@@ -113,6 +119,18 @@
         "resume" => mb_substr(trim((string)($d['analysis']['transcript_summary'] ?? "")), 0, 2000),
         "duree" => (int)($d['metadata']['call_duration_secs'] ?? 0),
       ];
+    }
+
+    //échappe comme Securite::secureHTML, puis raccourcit le texte d'origine jusqu'à tenir dans la colonne
+    //(un accent ou une apostrophe prend plusieurs caractères une fois échappé ; aucune entité n'est coupée)
+    public static function encoderTronquer($texte, $max){
+      $texte = trim((string)$texte);
+      $encode = Securite::secureHTML($texte);
+      while(mb_strlen($encode) > $max && $texte !== ""){
+        $texte = mb_substr($texte, 0, max(0, mb_strlen($texte) - max(1, intdiv(mb_strlen($encode) - $max, 8))));
+        $encode = Securite::secureHTML($texte);
+      }
+      return $encode;
     }
 
     private static function texteDemande(array $x, $conversationId){

@@ -130,19 +130,34 @@
       return $id;
     }
 
-    //assistant vocal : réserve une conversation ElevenLabs ; false si elle a déjà été reçue (webhook renvoyé)
-    public function bdReserverAppelVocal($conversationId){
+    /**
+     * Assistant vocal : enregistre une conversation ElevenLabs en une seule transaction.
+     * $demande = null pour une conversation sans coordonnées (seule la conversation est notée).
+     * Renvoie false si la conversation a déjà été reçue (webhook renvoyé), sinon l'id de la demande (ou 0).
+     * En cas d'erreur, rien n'est gardé : ElevenLabs pourra renvoyer le webhook et la demande sera créée.
+     */
+    public function bdEnregistrerAppelVocal($conversationId, ?array $demande){
+      $bdd = $this->getBdd();
+      $bdd->beginTransaction();
       try {
-        $this->requete("INSERT INTO appels_vocaux (conversation_id) VALUES (?)", [$conversationId]);
-        return true;
-      } catch (PDOException $e) {
-        if($e->getCode() === "23000") return false;
+        try {
+          $this->requete("INSERT INTO appels_vocaux (conversation_id) VALUES (?)", [$conversationId]);
+        } catch (PDOException $e) {
+          if($e->getCode() !== "23000") throw $e;
+          $bdd->rollBack();
+          return false;
+        }
+        $id = 0;
+        if($demande !== null){
+          $id = $this->bdCreerDemande(null, $demande['nom'], $demande['mail'], $demande['sujet'], $demande['message']);
+          $this->requete("UPDATE appels_vocaux SET demande_id = ? WHERE conversation_id = ?", [$id, $conversationId]);
+        }
+        $bdd->commit();
+        return $id;
+      } catch (Throwable $e) {
+        if($bdd->inTransaction()) $bdd->rollBack();
         throw $e;
       }
-    }
-
-    public function bdLierAppelVocal($conversationId, $demandeId){
-      $this->requete("UPDATE appels_vocaux SET demande_id = ? WHERE conversation_id = ?", [(int)$demandeId, $conversationId]);
     }
 
     public function bdAjouterMessage($demandeId, $auteur, $deAgence, $message){
