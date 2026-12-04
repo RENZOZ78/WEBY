@@ -7,6 +7,7 @@
   if($suspects) $points[] = ["danger", "fa-user-secret", count($suspects)." adresse(s) avec 5 échecs de connexion ou plus en 24 h", "supervision/activite?categorie=securite&periode=7"];
   elseif($nbEchecs > 0) $points[] = ["warning", "fa-triangle-exclamation", $nbEchecs." échec(s) de connexion en 24 h", "supervision/activite?categorie=securite&periode=7"];
   if($projets['sans_nouvelles'] > 0) $points[] = ["warning", "fa-hourglass-half", $projets['sans_nouvelles']." projet(s) en cours sans mise à jour depuis 30 jours", "administration/projets"];
+  if(($paiements['valides_non_regles'] ?? 0) > 0) $points[] = ["warning", "fa-file-invoice-dollar", $paiements['valides_non_regles']." projet(s) validé(s) par le client mais pas encore réglé(s)", "administration/projets"];
   if($comptes_attente > 0) $points[] = ["info", "fa-user-clock", $comptes_attente." compte(s) en attente de validation par mail", "supervision/comptes"];
 ?>
 <div class="dash-card">

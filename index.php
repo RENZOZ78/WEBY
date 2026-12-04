@@ -19,12 +19,14 @@
     require_once("./controllers/Visiteur/Visiteur.controller.php");
     require_once("./controllers/Utilisateur/Utilisateur.controller.php");
     require_once("./controllers/Utilisateur/Espace.controller.php");
+    require_once("./controllers/Utilisateur/Paiement.controller.php");
     require_once("./controllers/Administrateur/Administrateur.controller.php");
     require_once("./controllers/SuperAdministrateur/SuperAdministrateur.controller.php");
     require_once("./controllers/SuperAdministrateur/Supervision.controller.php");
     $visiteurController = new VisiteurController();
     $utilisateurController = new UtilisateurController();
     $espaceController = new EspaceController();
+    $paiementController = new PaiementController();
     $administrateurController = new AdministrateurController();
     $sAdministrateurController = new SAdministrateurController();
     $supervisionController = new SupervisionController();
@@ -70,6 +72,11 @@
       if($page === "mesure"){
         Audience::recevoir();
         exit();
+      }
+
+      //confirmation de paiement envoyee par Stripe (webhook) : authentifiee par sa signature, pas par le jeton anti-CSRF
+      if($page === "paiement" && $url[1] === "webhook"){
+        $paiementController->webhook();
       }
 
       //toutes les requetes POST doivent contenir le jeton anti-CSRF
@@ -210,6 +217,22 @@
             case "demande":
               $espaceController->demande((int)$url[2]);
               break;
+            //reglement du projet (POST + jeton CSRF), retour de la page de paiement Stripe
+            case "accepterDevis":
+              if($_SERVER['REQUEST_METHOD'] !== "POST") Toolbox::redirection("compte/projets");
+              $paiementController->accepterDevis((int)post('projet_id'));
+              break;
+            case "validerTravail":
+              if($_SERVER['REQUEST_METHOD'] !== "POST") Toolbox::redirection("compte/projets");
+              $paiementController->validerTravail((int)post('projet_id'), post('confirmation'));
+              break;
+            case "payer":
+              if($_SERVER['REQUEST_METHOD'] !== "POST") Toolbox::redirection("compte/projets");
+              $paiementController->payer((int)post('projet_id'));
+              break;
+            case "paiement_retour":
+              $paiementController->retour((string)($_GET['session_id'] ?? ""));
+              break;
             case "nouvelleDemande":
               $espaceController->nouvelleDemande();
               break;
@@ -283,20 +306,24 @@
               $administrateurController->nouveauProjet();
               break;
             case "validation_nouveauProjet":
-              $administrateurController->validation_nouveauProjet(Securite::secureHTML(post('login')), postTexte('titre'), post('type'), post('etape'), postTexte('note'));
+              $administrateurController->validation_nouveauProjet(Securite::secureHTML(post('login')), postTexte('titre'), post('type'), post('etape'), postTexte('note'), post('montant'), post('acompte_pct'));
               break;
             case "projet":
               $administrateurController->projet((int)$url[2]);
               break;
             case "validation_projet":
-              $administrateurController->validation_projet((int)post('projet_id'), Securite::secureHTML(post('login')), postTexte('titre'), post('type'), post('etape'), postTexte('note'));
+              $administrateurController->validation_projet((int)post('projet_id'), Securite::secureHTML(post('login')), postTexte('titre'), post('type'), post('etape'), postTexte('note'), post('montant'), post('acompte_pct'));
               break;
             case "suppression_projet":
               if($_SERVER['REQUEST_METHOD'] !== "POST") Toolbox::redirection("administration/projets");
               $administrateurController->suppression_projet((int)post('projet_id'));
               break;
             case "validation_document":
-              $administrateurController->validation_document((int)post('projet_id'), $_FILES['document'] ?? [], postTexte('nom'), post('categorie'));
+              $administrateurController->validation_document((int)post('projet_id'), $_FILES['document'] ?? [], postTexte('nom'), post('categorie'), post('acces'));
+              break;
+            case "validation_reglement":
+              if($_SERVER['REQUEST_METHOD'] !== "POST") Toolbox::redirection("administration/projets");
+              $administrateurController->validation_reglement((int)post('projet_id'), post('type'), post('montant'), post('moyen'), postTexte('reference'));
               break;
             case "suppression_document":
               if($_SERVER['REQUEST_METHOD'] !== "POST") Toolbox::redirection("administration/projets");

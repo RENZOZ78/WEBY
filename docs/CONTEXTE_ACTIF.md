@@ -4,7 +4,7 @@
 À lire en premier, avant toute tâche ou tout conseil. Doit rester **court** (une page) : l'ancien part dans
 [`HISTORIQUE.md`](HISTORIQUE.md), les choix durables dans [`DECISIONS.md`](DECISIONS.md).
 
-Dernière mise à jour : 2026-12-02 — par Codex (suivi V3 et contrôles après mise en ligne)
+Dernière mise à jour : 2026-12-04 — par Claude Code (paiement des projets reporté sur la V3, en PR)
 
 > Ce dépôt est **public** : ne rien écrire ici de confidentiel (mots de passe, données clients, chiffres privés).
 
@@ -14,6 +14,8 @@ Dernière mise à jour : 2026-12-02 — par Codex (suivi V3 et contrôles après
   branche `V3` déployée automatiquement ; `V2` gardée en secours). Détails : [`DEPLOIEMENT.md`](DEPLOIEMENT.md).
 - **Contenu du site** : vitrine de l'agence, prestations (lancement & financement, gestion, site internet,
   marketing & croissance), une page par métier accompagné (12 métiers, `secteurs/…`), espace client, administration et supervision du super admin. Le sitemap public contient les 12 pages métier et l'espace client a été consulté en production ; l'administration et la supervision restent à contrôler avec un accès autorisé.
+  Accord du devis, validation et paiement des projets (Stripe, acompte, livrables verrouillés jusqu'au règlement) :
+  en PR vers `V3` ; le compte Stripe reste à ouvrir.
 - **Phase** : suivi de la V3 après mise en ligne (envoi réel du formulaire, espace client, avatar), puis acquisition.
 - **V3** (2026-11-22) : corrections de l'audit design ([`audits/2026-11-21-audit-design.md`](audits/2026-11-21-audit-design.md)),
   PR #25 à #33 : « 95 % » retirés, devis et appel mis en avant, barre « Appeler / Devis » sur mobile, accueil
