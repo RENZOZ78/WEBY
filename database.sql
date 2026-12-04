@@ -144,3 +144,12 @@ CREATE TABLE IF NOT EXISTS preferences (
   valeur TEXT NOT NULL,
   PRIMARY KEY (login, cle)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Conversations de l'assistant vocal ElevenLabs déjà reçues (une conversation = une seule demande, même si
+-- ElevenLabs renvoie le webhook) ; demande_id reste vide pour une conversation sans coordonnées
+CREATE TABLE IF NOT EXISTS appels_vocaux (
+  conversation_id VARCHAR(100) NOT NULL PRIMARY KEY,
+  demande_id INT NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  INDEX idx_appels_vocaux_demande (demande_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

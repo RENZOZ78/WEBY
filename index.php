@@ -22,6 +22,7 @@
     require_once("./controllers/Administrateur/Administrateur.controller.php");
     require_once("./controllers/SuperAdministrateur/SuperAdministrateur.controller.php");
     require_once("./controllers/SuperAdministrateur/Supervision.controller.php");
+    require_once("./controllers/AssistantVocal.class.php");
     $visiteurController = new VisiteurController();
     $utilisateurController = new UtilisateurController();
     $espaceController = new EspaceController();
@@ -69,6 +70,12 @@
       //mesure d'audience envoyee par le navigateur (main.js) : jeton anti-CSRF verifie sans redirection, reponse vide
       if($page === "mesure"){
         Audience::recevoir();
+        exit();
+      }
+
+      //webhook de l'assistant vocal ElevenLabs : appel de serveur a serveur, protege par sa signature (pas de jeton CSRF)
+      if($page === "webhook" && $url[1] === "elevenlabs"){
+        AssistantVocal::recevoirWebhook();
         exit();
       }
 

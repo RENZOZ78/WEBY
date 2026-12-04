@@ -64,6 +64,13 @@
     //texte fourni par le propriétaire le 2026-11-22 ; une ligne vide sépare deux paragraphes
     "qui_texte" => "Nous sommes un groupe de professionnels animés par une même passion : faire évoluer les projets jusqu'au succès.\n\nDepuis plusieurs années, nous accompagnons des activités de tous les domaines et de toutes les tailles.",
     "qui_photo" => "",          //chemin de la photo dans le dépôt (ex. « public/Assets/images/accueil/portrait.jpg »)
+    //assistant vocal ElevenLabs (widget sur les pages publiques + webhook « après l'appel » : webhook/elevenlabs)
+    //Les secrets se mettent UNIQUEMENT dans config/config.local.php sur le serveur, jamais ici.
+    "assistant_vocal_agent_id" => "agent_1601m905h54zepqrzhpwh7604yxr", //agent « Assistant WebyCloudy » (vide = widget masqué)
+    "assistant_vocal_mail" => "",               //adresse prévenue à chaque demande (vide = mail_contact)
+    "elevenlabs_webhook_secret" => config_env("ELEVENLABS_WEBHOOK_SECRET", ""), //secret du webhook (sans lui, tout appel est refusé)
+    "telegram_bot_token" => config_env("TELEGRAM_BOT_TOKEN", ""), //jeton du bot @Webycloudy_Bot (facultatif)
+    "telegram_chat_id" => config_env("TELEGRAM_CHAT_ID", ""),     //conversation Telegram qui reçoit l'alerte (facultatif)
     //compte super administrateur cree automatiquement a la premiere installation (laisser vide pour ne rien creer)
     "admin_login" => "",
     "admin_mail" => "",

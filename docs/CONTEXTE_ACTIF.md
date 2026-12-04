@@ -4,7 +4,7 @@
 À lire en premier, avant toute tâche ou tout conseil. Doit rester **court** (une page) : l'ancien part dans
 [`HISTORIQUE.md`](HISTORIQUE.md), les choix durables dans [`DECISIONS.md`](DECISIONS.md).
 
-Dernière mise à jour : 2026-12-02 — par Codex (suivi V3 et contrôles après mise en ligne)
+Dernière mise à jour : 2026-12-04 — par Claude Code (assistant vocal ElevenLabs)
 
 > Ce dépôt est **public** : ne rien écrire ici de confidentiel (mots de passe, données clients, chiffres privés).
 
@@ -18,6 +18,8 @@ Dernière mise à jour : 2026-12-02 — par Codex (suivi V3 et contrôles après
 - **V3** (2026-11-22) : corrections de l'audit design ([`audits/2026-11-21-audit-design.md`](audits/2026-11-21-audit-design.md)),
   PR #25 à #33 : « 95 % » retirés, devis et appel mis en avant, barre « Appeler / Devis » sur mobile, accueil
   raccourci, menu des 12 métiers, pages légales complètes, style épuré avec or premium.
+- **Assistant vocal** (2026-12-04) : widget ElevenLabs sur les pages publiques ; chaque conversation avec
+  coordonnées devient une demande dans l'administration, avec alerte mail et Telegram (réglages dans `DEPLOIEMENT.md`).
 - **Charte graphique** : [`CHARTE_GRAPHIQUE.md`](CHARTE_GRAPHIQUE.md) — à suivre pour tout visuel (site, Instagram,
   Leboncoin, documents).
 

@@ -51,6 +51,9 @@ En ligne sur https://webycloudy.com (branche `V3`, déployée automatiquement de
   pour chaque action notable), statistiques de la supervision ; vues dans `views/SuperAdministrateur/supervision/`
 - `controllers/antiSpam.class.php` : filtre anti-spam du formulaire de contact (délai minimum depuis l'affichage,
   liens, formules de démarchage), en plus du champ piège invisible
+- `controllers/AssistantVocal.class.php` : webhook de l'assistant vocal ElevenLabs (`webhook/elevenlabs`, signature
+  vérifiée, sans jeton CSRF) : chaque conversation avec coordonnées devient une demande, avec alerte mail et Telegram ;
+  le widget est ajouté par `views/common/template.php` sur les pages visiteur (voir `docs/DEPLOIEMENT.md`)
 - `storage/documents/` : fichiers des clients (hors dépôt git)
 
 ## Espace client
