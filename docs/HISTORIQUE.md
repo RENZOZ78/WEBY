@@ -96,12 +96,37 @@ Ne jamais écrire de mot de passe ni de clé dans ce fichier.
 - [ ] **Dossier `backup_v1`** (ancien site statique, à côté de `public_html`) : à supprimer quand la V2 est validée.
 - [ ] Fichiers inutiles servis en production : `.idea/`, `.vscode/`, `node_modules/` sont encore suivis par git et
       donc déployés. Les retirer du dépôt (`git rm --cached`) en prévenant le propriétaire.
+- [ ] **Assistant vocal ElevenLabs** (entrée du 2026-12-04, dépôt `Webycloudy`, PR #3) : faire valider le domaine
+      `webycloudy.com` dans Brevo puis créer l'expéditeur `contact@webycloudy.com` ; créer le webhook post-appel dans
+      ElevenLabs ; régénérer le jeton du bot Telegram (`/revoke`, l'ancien a été affiché dans le chat) ; remplir `functions/.env.weby-cloudy-prod` ; déployer les fonctions et le hosting ; appel test ;
+      fusion de la PR #3. Ensuite : brancher la prise de rendez-vous sur un agenda (Google Agenda ou Cal.com).
 - [ ] **Charte graphique** (`docs/CHARTE_GRAPHIQUE.md`) : créer un fichier de l'aigle seul (le logo actuel
       contient le nom), trancher l'écriture du nom dans le logo (« weby cloudy » ou « WebyCloudy »), définir le logo
       sur fond clair et en monochrome, exporter le logo en PNG, valider la version claire pour les documents imprimés.
 - [ ] **Réalisations et photos** (audit design du 2026-11-21, non traité dans la V3) : les liens « Voir le site »
       ouvrent encore des adresses `*.netlify.app` (les publier sur `*.webycloudy.com` ou ne garder que les captures) ;
       les photos de banque d'images sont à remplacer par de vrais livrables et une vraie photo.
+
+---
+
+## 2026-12-04 — Assistant vocal ElevenLabs : correctif XSS et vérifications avant mise en service
+
+**Demande** : mettre en service l'assistant vocal (agent ElevenLabs « Assistant WebyCloudy ») de la plateforme
+`Webycloudy` (Firebase) : webhook post-appel, alertes Brevo, onglet admin, et corriger l'onglet « Leads » de l'admin.
+
+**Réalisé** :
+- `public/admin.html` (dépôt `Webycloudy`, branche de la PR #3) : l'onglet « Leads », le fil « Activité récente » et le
+  fil Croissance affichaient les données sans échappement (risque XSS). Toutes ces valeurs sont désormais échappées.
+- Vérifié que les champs collectés par l'agent ElevenLabs correspondent à ceux lus par la fonction `elevenlabsWebhook`.
+- Constaté : aucun webhook post-appel n'existe encore côté ElevenLabs ; le domaine `webycloudy.com` est ajouté dans
+  Brevo mais pas encore authentifié (les enregistrements DNS Brevo sont bien présents chez Hostinger) ; le compte Brevo
+  est en offre gratuite, sans crédits SMS.
+- Ajout d'une alerte Telegram gratuite et optionnelle (bot `@Webycloudy_Bot`) dans `elevenlabsWebhook`, à la place du SMS.
+
+**Fichiers / zones touchés** : dépôt `Webycloudy` : `public/admin.html`, `functions/index.js`
+**Vérifications** : `node --check` sur `functions/index.js` et sur le script de `admin.html` : OK
+**Référence** : RENZOZ78/Webycloudy PR #3
+**Suites** : voir « Assistant vocal ElevenLabs » dans les points en suspens.
 
 ---
 
