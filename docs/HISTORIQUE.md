@@ -31,8 +31,8 @@ Ne jamais écrire de mot de passe ni de clé dans ce fichier.
       `config/config.local.php` `elevenlabs_webhook_secret`, `telegram_bot_token` (nouveau jeton, l'ancien est
       révoqué) et `telegram_chat_id` ; créer le webhook post-call dans ElevenLabs vers
       `https://webycloudy.com/webhook/elevenlabs` ; limiter le widget au domaine `webycloudy.com` dans ElevenLabs ;
-      test réel (demande dans l'administration, mail reçu, message Telegram reçu) ; vérifier le widget sur un vrai
-      téléphone (au-dessus de la barre fixe). Le mail dépend du point « Mails du site en indésirable » ci-dessous.
+      test réel (demande dans l'administration, mail reçu, message Telegram reçu) ; refaire le test vocal sur
+      téléphone après le correctif d'affichage (Chrome ou Safari ouvert directement). Le mail dépend du point « Mails du site en indésirable » ci-dessous.
 
 - [ ] **Mails du site en indésirable** (entrée du 2026-11-22) : ajouter `"smtp_pass" => "…"` (mot de passe de la boîte
       `info@webycloudy.com`) dans `config/config.local.php` sur le serveur (gestionnaire de fichiers de hPanel), puis
@@ -111,6 +111,30 @@ Ne jamais écrire de mot de passe ni de clé dans ce fichier.
       les photos de banque d'images sont à remplacer par de vrais livrables et une vraie photo.
 
 ---
+
+## 2026-12-04 — Assistant vocal sur téléphone : affichage corrigé, pastille réduite
+
+**Demande** : après le premier test réel sur téléphone, la bulle prenait environ 70 % de la largeur ; une fois
+ouverte, un bout du site restait visible et cliquable en bas, la flèche « retour en haut » passait devant le
+bouton micro et l'ensemble bougeait.
+
+**Réalisé** :
+- Cause : le décalage vertical (`transform`) qui remontait le widget au-dessus de la barre mobile décalait aussi
+  la conversation plein écran ; le widget (z-index 1000) passait sous la barre (1025) et la flèche (1020).
+- Le widget passe devant tout le site (z-index 1100) ; sur téléphone, sa zone s'arrête au-dessus de la barre
+  (`bottom` au lieu de `transform`).
+- Sur téléphone, pastille réduite (`variant="tiny"` : avatar, appel, message, environ 150 px) ; le widget
+  ElevenLabs ne propose pas plus petit. Ordinateur inchangé.
+- Diagnostic du test vocal (journal ElevenLabs) : le téléphone a envoyé un son vide (0 s transcrite, « flux audio
+  interrompu ») ; la conversation écrite a bien reçu deux réponses. À refaire après correctif, dans Chrome ou
+  Safari ouvert directement (pas le navigateur intégré d'une appli comme Telegram).
+
+**Fichiers / zones touchés** : `public/CSS/theme.css`, `views/common/template.php`.
+**Vérifications** : écran de téléphone simulé (390 px) sur le site en ligne avec le correctif injecté : pastille
+au-dessus de la barre, conversation ouverte en plein écran sans bande du site ni flèche, réduction correcte ;
+en local : `variant="tiny"` posé seulement sous 768 px, aucune erreur JavaScript.
+**Référence** : PR vers `V3` (branche `claude/assistant-vocal-mobile`)
+**Suites** : nouveau test réel sur téléphone (voix et texte) ; voir « Points en suspens ».
 
 ## 2026-12-04 — Assistant vocal ElevenLabs branché sur la V3
 
