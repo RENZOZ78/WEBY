@@ -27,6 +27,13 @@ Ne jamais écrire de mot de passe ni de clé dans ce fichier.
 
 À mettre à jour à chaque entrée : ajouter ce qui reste, retirer ce qui est réglé.
 
+- [ ] **Assistant vocal** (entrée du 2026-12-04) : après fusion, vérifier `storage/.schema` = `4` ; renseigner dans
+      `config/config.local.php` `elevenlabs_webhook_secret`, `telegram_bot_token` (nouveau jeton, l'ancien est
+      révoqué) et `telegram_chat_id` ; créer le webhook post-call dans ElevenLabs vers
+      `https://webycloudy.com/webhook/elevenlabs` ; limiter le widget au domaine `webycloudy.com` dans ElevenLabs ;
+      test réel (demande dans l'administration, mail reçu, message Telegram reçu) ; vérifier le widget sur un vrai
+      téléphone (au-dessus de la barre fixe). Le mail dépend du point « Mails du site en indésirable » ci-dessous.
+
 - [ ] **Mails du site en indésirable** (entrée du 2026-11-22) : ajouter `"smtp_pass" => "…"` (mot de passe de la boîte
       `info@webycloudy.com`) dans `config/config.local.php` sur le serveur (gestionnaire de fichiers de hPanel), puis
       renvoyer un message de test depuis le site : il doit arriver dans la boîte de réception et dans Gmail. En
@@ -104,6 +111,38 @@ Ne jamais écrire de mot de passe ni de clé dans ce fichier.
       les photos de banque d'images sont à remplacer par de vrais livrables et une vraie photo.
 
 ---
+
+## 2026-12-04 — Assistant vocal ElevenLabs branché sur la V3
+
+**Demande** : permettre aux visiteurs de parler ou d'écrire à l'assistant ElevenLabs sur webycloudy.com, enregistrer
+chaque demande (nom, activité, coordonnées, besoin, créneau de rappel), prévenir par mail et par Telegram
+(@Webycloudy_Bot), suivre les demandes dans l'administration V3. Créneau à confirmer par le propriétaire.
+
+**Réalisé** :
+- État vérifié avant travaux : Hostinger déploie bien `WEBY`/`V3` ; l'agent ElevenLabs « Assistant WebyCloudy »
+  recueille déjà les 6 champs mais n'avait aucun webhook ; le travail Firebase (`Webycloudy`, branche
+  `claude/assistant-vocal-reservation`) n'était ni fusionné ni déployé. Choix du propriétaire : tout faire dans V3
+  (aucun frais, une seule administration), en reprenant la logique de la branche Firebase.
+- Webhook `webhook/elevenlabs` (`controllers/AssistantVocal.class.php`) : signature HMAC vérifiée (secret dans
+  `config.local.php`), agent contrôlé, conversation reçue une seule fois (table `appels_vocaux`, schéma 4), demande
+  créée comme celles du formulaire de contact, mail à `info@webycloudy.com`, alerte Telegram ; conversation sans
+  prénom ni coordonnées : journal seulement.
+- Widget sur toutes les pages visiteur ; sur téléphone il remonte au-dessus de la barre « Appeler / Devis gratuit » ;
+  le bouton « retour en haut » passe à gauche.
+- Journal de supervision : 4 nouveaux types (demande vocale, conversation vide, alerte non partie, webhook refusé).
+- Politique de confidentialité : section « Assistant vocal » (ElevenLabs sous-traitant, alerte Telegram).
+
+**Fichiers / zones touchés** : `controllers/AssistantVocal.class.php`, `index.php`, `config/config.php`,
+`config/config.local.example.php`, `database.sql`, `models/Installation.class.php`, `models/Espace/Espace.model.php`,
+`models/Supervision/Journal.class.php`, `views/common/template.php`, `public/CSS/theme.css`,
+`inc/content_confidentialite.php`, docs.
+**Vérifications** : `php -l` sur tous les fichiers ; en local (PHP 8.3 + MariaDB) webhook signé → demande créée
+et visible dans *Administration → Demandes* ; renvoi du même webhook ignoré ; mauvaise signature et signature de plus
+de 30 min refusées (401) ; autre agent ignoré ; conversation vide sans demande ; Telegram appelé (jeton factice
+refusé, jeton absent du journal) ; widget absent des pages privées ; widget affiché sur webycloudy.com (injecté
+temporairement dans le navigateur, sans mise en ligne) et décalage vertical contrôlé.
+**Référence** : PR vers `V3` (branche `claude/assistant-vocal-v3`)
+**Suites** : voir « Points en suspens ».
 
 ## 2026-12-02 — Suivi V3, sitemap et tests réels après mise en ligne
 

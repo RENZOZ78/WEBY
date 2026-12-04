@@ -11,6 +11,10 @@
     "mail_contact" => "info@webycloudy.com",
     //mot de passe de la boîte info@webycloudy.com (hPanel → Emails) : les mails du site partent alors par SMTP
     "smtp_pass" => "mot-de-passe-de-la-boite-mail",
+    //assistant vocal : secret du webhook ElevenLabs et bot Telegram @Webycloudy_Bot (voir docs/DEPLOIEMENT.md)
+    "elevenlabs_webhook_secret" => "secret-du-webhook-elevenlabs",
+    "telegram_bot_token" => "jeton-du-bot-telegram",
+    "telegram_chat_id" => "identifiant-de-la-conversation",
     //compte super administrateur cree au premier lancement si la table est vide de super admin
     "admin_login" => "admin",
     "admin_mail" => "info@webycloudy.com",

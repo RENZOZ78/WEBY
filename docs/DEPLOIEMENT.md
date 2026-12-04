@@ -85,6 +85,28 @@ réponses de l'agence aux demandes. Ils partent de `info@webycloudy.com`.
   Jamais dans le dépôt. Autres réglages possibles (par défaut ci-contre) : `smtp_host` (`smtp.hostinger.com`),
   `smtp_port` (465), `smtp_secure` (`ssl`), `smtp_user` (`info@webycloudy.com`).
 
+## Assistant vocal ElevenLabs (2026-12-04)
+
+Widget ElevenLabs (agent « Assistant WebyCloudy », `agent_1601m905h54zepqrzhpwh7604yxr`) sur toutes les pages
+visiteur ; à la fin de chaque conversation, ElevenLabs appelle **`https://webycloudy.com/webhook/elevenlabs`**
+(webhook « post-call », événement *transcript*). Le site vérifie la signature, crée une **demande** (Administration →
+Demandes, sujet « Assistant vocal : … », créneau noté « à confirmer »), puis prévient par mail
+(`assistant_vocal_mail`, sinon `mail_contact`) et par Telegram (bot @Webycloudy_Bot). Code :
+`controllers/AssistantVocal.class.php` ; table `appels_vocaux` (schéma 4, créée automatiquement au premier
+chargement : vérifier que `storage/.schema` contient `4`).
+
+Réglages **uniquement dans `config/config.local.php`** sur le serveur (jamais dans le dépôt) :
+
+- `"elevenlabs_webhook_secret" => "…"` : secret affiché par ElevenLabs à la création du webhook
+  (*ElevenLabs → Agents → Settings → Post-call webhook*). Sans lui, tous les appels du webhook sont refusés (401).
+- `"telegram_bot_token" => "…"` : jeton du bot @Webycloudy_Bot (Telegram → @BotFather → `/mybots`).
+- `"telegram_chat_id" => "…"` : identifiant de la conversation qui reçoit l'alerte (envoyer un message au bot, puis
+  lire `chat.id` dans `https://api.telegram.org/bot<JETON>/getUpdates`, à ouvrir soi-même dans le navigateur).
+
+Contrôle : *Supervision → Journal* note chaque demande vocale, les conversations sans coordonnées, les webhooks
+refusés et les alertes (mail ou Telegram) non parties. Pour couper l'assistant : vider `assistant_vocal_agent_id`
+dans `config.php` (widget masqué) et désactiver le webhook dans ElevenLabs.
+
 ## Passage à la V3 (2026-11-22)
 
 La V3 (corrections de l'audit design, `docs/audits/2026-11-21-audit-design.md`) a été mise en ligne le 2026-11-22

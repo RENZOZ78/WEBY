@@ -130,6 +130,21 @@
       return $id;
     }
 
+    //assistant vocal : réserve une conversation ElevenLabs ; false si elle a déjà été reçue (webhook renvoyé)
+    public function bdReserverAppelVocal($conversationId){
+      try {
+        $this->requete("INSERT INTO appels_vocaux (conversation_id) VALUES (?)", [$conversationId]);
+        return true;
+      } catch (PDOException $e) {
+        if($e->getCode() === "23000") return false;
+        throw $e;
+      }
+    }
+
+    public function bdLierAppelVocal($conversationId, $demandeId){
+      $this->requete("UPDATE appels_vocaux SET demande_id = ? WHERE conversation_id = ?", [(int)$demandeId, $conversationId]);
+    }
+
     public function bdAjouterMessage($demandeId, $auteur, $deAgence, $message){
       $this->requete("INSERT INTO messages (demande_id, auteur, de_agence, message) VALUES (?, ?, ?, ?)", [(int)$demandeId, $auteur, $deAgence ? 1 : 0, $message]);
       //une reponse de l'agence passe la demande "en cours", une relance du client la rouvre

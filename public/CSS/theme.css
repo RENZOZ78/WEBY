@@ -992,3 +992,12 @@ a:focus-visible, button:focus-visible, summary:focus-visible, [tabindex]:focus-v
 @media (prefers-reduced-motion: reduce) {
   .btn-gold, .btn-gold:hover { transition: none; }
 }
+
+/* ---------- Assistant vocal ElevenLabs (widget, pages visiteur) ----------
+   Le widget occupe le coin bas droit : le bouton « retour en haut » passe à gauche.
+   Sur téléphone, il remonte au-dessus de la barre « Appeler / Devis gratuit » : la balise du widget couvre
+   tout l'écran (position fixe, sans clic) et un décalage vertical déplace aussi la bulle qu'elle contient. */
+body:has(elevenlabs-convai) .back-top { right: auto; left: 1.2rem; }
+@media (max-width: 767.98px) {
+  .barre-mobile ~ elevenlabs-convai { transform: translateY(calc(-1 * (var(--wc-barre-mobile) + env(safe-area-inset-bottom, 0px)))); }
+}

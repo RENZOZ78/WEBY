@@ -72,6 +72,12 @@
     <?php if(!$page_privee) include "inc/partials/barre_mobile.php"; //barre Appeler / Devis gratuit, sur telephone, pages visiteur uniquement ?>
     <?php require_once("inc/footer.php"); ?>
 
+    <?php $agentVocal = (string)($site['assistant_vocal_agent_id'] ?? ""); ?>
+    <?php if(!$page_privee && $agentVocal !== ""): //assistant vocal ElevenLabs (voix ou texte), pages visiteur uniquement ?>
+      <elevenlabs-convai agent-id="<?= htmlspecialchars($agentVocal) ?>"></elevenlabs-convai>
+      <script src="https://unpkg.com/@elevenlabs/convai-widget-embed" async type="text/javascript"></script>
+    <?php endif; ?>
+
     <button class="back-top" type="button" aria-label="Revenir en haut de la page"><i class="fas fa-arrow-up"></i></button>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
